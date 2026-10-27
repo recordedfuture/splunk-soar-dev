@@ -14,13 +14,12 @@ git submodule update # fetches the latest commits from submodule repo
 In case the submodule is not initialized or not up to date, you can also do:
 
 ```shell
-git submodule update --init --recursive --remote
+inv update
 ```
-
 
 When making changes to the submodule (splunk-soar), cd into the directory and commit your changes there.
 
-If you truly want to understand the ins and outs of git submodules, read this blog post > https://www.cyberdemon.org/2024/03/20/submodules.html (also [archived](https://archive.is/Q3QOz))
+If you truly want to understand the ins and outs of git submodules, read this [blog post](https://www.cyberdemon.org/2024/03/20/submodules.html) (also [archived](https://archive.is/Q3QOz))
 
 ## Working with Splunk SOAR git repo
 
@@ -62,7 +61,7 @@ In `test_action_inclusion`, we do assert that all actions have test method assoc
 
 To run the integration tests start splunk-soar in smeden.
 
-```
+```bash
 @smeden create_int splunk_soar dev current 72
 ```
 
@@ -79,7 +78,8 @@ Once splunk is started you need to get an auth token to the instance. You'll fin
 There may already be an automation user, in which case you can use the token from there. The automation user needs the role `Observer` to work.
 
 Set the environment variables, you can use .env.example and create your own .env
-```
+
+```bash
 export PHOST="in-1137a.recfut.net"
 export PTOK=<token>
 export RF_TOKEN=<token>
@@ -99,3 +99,5 @@ pytest -c splunk-soar/pytest.ini splunk-soar/tests
 
 Apps > Install App. Then drop the app from the generated from the command `inv package`.
 You need to set the "Asset name" and the Recorded Future API token.
+
+### Testing the installed app manually

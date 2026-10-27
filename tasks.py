@@ -57,6 +57,12 @@ def black(c):
     c.run("ruff format . --line-length 145")
 
 
+@task
+def pre_commit(c):
+    """Run the Splunk SOAR app's pre-commit hooks on all files"""
+    c.run("cd splunk-soar && pre-commit run --all-files")
+
+
 @task(check_black)
 @task(clean)
 def build(c):
@@ -134,6 +140,7 @@ namespace = Collection()
 namespace.add_task(update)
 namespace.add_task(black)
 namespace.add_task(check_black)
+namespace.add_task(pre_commit)
 namespace.add_task(package)
 namespace.add_task(build)
 namespace.add_task(clean)

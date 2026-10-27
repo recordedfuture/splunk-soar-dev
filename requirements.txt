@@ -10,3 +10,4 @@ git+https://github.com/splunk/pytest-splunk-soar-connectors.git
 beautifulsoup4
 freezegun
 requests_mock
+pre-commit
