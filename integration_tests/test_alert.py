@@ -54,6 +54,23 @@ def test_alert_update(run_action):
     assert list(result.keys()) == expected_keys
 
 
+def test_malicious_sites_playbook_alert(run_action):
+    search_results = run_action("playbook alerts search", [{"category": "malicious_sites", "limit": 1}])
+    assert search_results
+    assert search_results[0]["category"] == "malicious_sites"
+    alert_id = search_results[0]["playbook_alert_id"]
+
+    result = run_action("playbook alert details", [{"alert_id": alert_id}])
+    assert result["playbook_alert_id"] == alert_id
+    assert result["category"] == "malicious_sites"
+    assert result["panel_status"]["case_rule_label"] == "Malicious Sites"
+
+    attackers = result["panel_evidence_summary"]["attackers"]
+    assert attackers
+    assert all(attacker.get("attacker") for attacker in attackers)
+    assert any(screenshot.get("image_id") for attacker in attackers for screenshot in attacker.get("screenshots", []))
+
+
 def test_playbook_alerts_search(run_action):
     result = run_action("playbook alerts search", [{}])
     expected_keys = [
