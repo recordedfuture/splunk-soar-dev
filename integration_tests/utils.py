@@ -100,6 +100,14 @@ def create_asset(api_token=RF_TOKEN, configuration=None) -> Asset:
 
 
 @lru_cache(maxsize=1)
+def get_run_id() -> str:
+    """
+    Get the random id of the test run
+    """
+    return generate_random_string()
+
+
+@lru_cache(maxsize=1)
 def get_shared_asset() -> Asset:
     """
     Create the Recorded Future asset that the test run shares

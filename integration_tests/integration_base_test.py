@@ -11,6 +11,7 @@ from integration_tests.constants import RF_TOKEN
 from integration_tests.constants import VERIFY_SSL
 from integration_tests.utils import ActionResult
 from integration_tests.utils import create_container
+from integration_tests.utils import get_run_id
 from integration_tests.utils import get_shared_asset
 from integration_tests.utils import run_action
 
@@ -30,7 +31,7 @@ class SoarIntBaseTest(unittest.TestCase):
         if not PHOST or not PTOK or not RF_TOKEN:
             raise TestException("This test script must be called with the environment variables PHOST, PTOK and RF_TOKEN set.")
         cls.asset = get_shared_asset()
-        cls.container_id = create_container(name=f"QA {cls.__name__}")
+        cls.container_id = create_container(name=f"QA {cls.__name__} {get_run_id()}")
 
     def setUp(self):
         logger.debug(f'*** Starting test: "{self._testMethodName}"')
