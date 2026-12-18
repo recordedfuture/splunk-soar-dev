@@ -138,7 +138,7 @@ A full run takes about 11 minutes (73 tests).
 
 On the SOAR instance:
 
-- Each test run creates one asset `QA asset <random>` that all tests share. The tests for a wrong token and for on poll create more assets. The tests do not delete assets.
+- Each test run creates one asset `QA asset <random>` that all tests share. SOAR shows the name in lowercase. The tests for a wrong token and for on poll create more assets. The tests do not delete assets.
 - Each test class creates one container with the tag `qa-it`. The on poll test ingests one malicious sites playbook alert. The tests do not delete containers.
 
 In the Recorded Future account of `RF_TOKEN`:
