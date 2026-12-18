@@ -1,0 +1,194 @@
+import json
+import time
+from functools import lru_cache
+from typing import NamedTuple
+
+from recordedfuture.integrations.pi_testing_framework.exceptions import TestException
+from recordedfuture.integrations.pi_testing_framework.utils.helpers import do_request
+from recordedfuture.integrations.pi_testing_framework.utils.helpers import generate_random_string
+from recordedfuture.integrations.pi_testing_framework.utils.loggers.logger import logger
+
+from integration_tests.constants import ACTION_POLL_INTERVAL_SECONDS
+from integration_tests.constants import ACTION_TIMEOUT_SECONDS
+from integration_tests.constants import ASSET_NAME_PREFIX
+from integration_tests.constants import BASEURL
+from integration_tests.constants import CONTAINER_TAG
+from integration_tests.constants import MANIFEST_PATH
+from integration_tests.constants import PTOK
+from integration_tests.constants import RF_BASE_URL
+from integration_tests.constants import RF_TOKEN
+from integration_tests.constants import VERIFY_SSL
+
+ACTION_RUN_ACTIVE_STATUSES = ("pending", "running")
+
+
+class Asset(NamedTuple):
+    id: int
+    app_id: int
+    name: str
+
+
+class ActionResult(NamedTuple):
+    status: str
+    message: str
+    summary: dict
+    data: list
+    parameter: dict
+
+
+def do_soar_request(path, method="GET", payload=None, params=None, expected_status=200):
+    """
+    Send a request to the Splunk SOAR REST API
+    """
+    headers = {"ph-auth-token": PTOK, "Content-Type": "application/json"}
+    return do_request(
+        path=f"{BASEURL}{path}",
+        method=method,
+        headers=headers,
+        json=payload,
+        params=params,
+        expected_status=expected_status,
+        verify=VERIFY_SSL,
+    )
+
+
+@lru_cache(maxsize=1)
+def get_manifest() -> dict:
+    """
+    Read the app manifest
+    """
+    with MANIFEST_PATH.open(encoding="utf-8") as manifest_file:
+        return json.load(manifest_file)
+
+
+def get_manifest_action(name) -> dict:
+    """
+    Get an action of the app manifest by its name
+    """
+    action = next((action for action in get_manifest()["actions"] if action["action"] == name), None)
+    if not action:
+        raise TestException(f'Action "{name}" not found in {MANIFEST_PATH}')
+    return action
+
+
+def create_asset(api_token=RF_TOKEN, configuration=None) -> Asset:
+    """
+    Create a Recorded Future asset with a random name
+    """
+    manifest = get_manifest()
+    name = f"{ASSET_NAME_PREFIX} {generate_random_string()}"
+    payload = {
+        "name": name,
+        "product_vendor": manifest["product_vendor"],
+        "product_name": manifest["product_name"],
+        "configuration": {
+            "recordedfuture_base_url": RF_BASE_URL,
+            "recordedfuture_api_token": api_token,
+            "recordedfuture_verify_ssl": True,
+            **(configuration or {}),
+        },
+    }
+    resp = do_soar_request(path="/asset", method="POST", payload=payload)
+    asset_id = resp.get("id")
+    if not asset_id:
+        raise TestException(f'No asset id in the response to create asset "{name}": {resp}')
+    app_id = do_soar_request(path=f"/asset/{asset_id}").get("app")
+    if not app_id:
+        raise TestException(f'No app id in the record of asset "{name}" ({asset_id})')
+    logger.debug(f'*** Created asset "{name}" with id {asset_id} for app {app_id}')
+    return Asset(id=asset_id, app_id=app_id, name=name)
+
+
+@lru_cache(maxsize=1)
+def get_shared_asset() -> Asset:
+    """
+    Create the Recorded Future asset that the test run shares
+    """
+    return create_asset()
+
+
+def create_container(name) -> int:
+    """
+    Create an empty container and return its id
+    """
+    payload = {"name": name, "label": "events", "description": "Integration test container", "tags": [CONTAINER_TAG]}
+    resp = do_soar_request(path="/container", method="POST", payload=payload)
+    container_id = resp.get("id")
+    if not container_id:
+        raise TestException(f'No container id in the response to create container "{name}": {resp}')
+    return container_id
+
+
+def get_asset_container_count(asset_id) -> int:
+    """
+    Count the containers that an asset ingested
+    """
+    resp = do_soar_request(path="/container", params={"_filter_asset": asset_id, "page_size": 1})
+    return resp["count"]
+
+
+def get_asset_containers(asset_id) -> list:
+    """
+    Get the containers that an asset ingested
+    """
+    return do_soar_request(path="/container", params={"_filter_asset": asset_id, "page_size": 0}).get("data", [])
+
+
+def get_container_attachments(container_id) -> list:
+    """
+    Get the vault attachments of a container
+    """
+    return do_soar_request(path=f"/container/{container_id}/attachments", params={"page_size": 0}).get("data", [])
+
+
+def get_vault_document(vault_document_id) -> dict:
+    """
+    Get a vault document
+    """
+    return do_soar_request(path=f"/vault_document/{vault_document_id}")
+
+
+def wait_for_action_run(action_run_id, timeout=ACTION_TIMEOUT_SECONDS) -> dict:
+    """
+    Wait until an action run ends and return it
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        action_run = do_soar_request(path=f"/action_run/{action_run_id}")
+        if action_run.get("status") not in ACTION_RUN_ACTIVE_STATUSES:
+            return action_run
+        if time.monotonic() > deadline:
+            raise TestException(f"Action run {action_run_id} did not end in {timeout} seconds: {action_run}")
+        time.sleep(ACTION_POLL_INTERVAL_SECONDS)
+
+
+def run_action(action, parameters, container_id, asset, timeout=ACTION_TIMEOUT_SECONDS) -> list:
+    """
+    Run an app action on a container and return its action results
+    """
+    payload = {
+        "action": action,
+        "container_id": container_id,
+        "name": f"QA {action}",
+        "targets": [{"app_id": asset.app_id, "assets": [asset.id], "parameters": parameters}],
+    }
+    resp = do_soar_request(path="/action_run", method="POST", payload=payload)
+    action_run_id = resp.get("action_run_id")
+    if not action_run_id:
+        raise TestException(f'No action run id in the response to run "{action}": {resp}')
+    action_run = wait_for_action_run(action_run_id=action_run_id, timeout=timeout)
+    logger.debug(f'*** Action run {action_run_id} "{action}" ended: {action_run.get("status")} {action_run.get("message")}')
+
+    results = []
+    for app_run in do_soar_request(path=f"/action_run/{action_run_id}/app_runs").get("data", []):
+        for item in do_soar_request(path=f"/app_run/{app_run['id']}/action_result").get("data", []):
+            results.append(
+                ActionResult(
+                    status=item.get("status"),
+                    message=item.get("message") or "",
+                    summary=item.get("summary") or {},
+                    data=item.get("data") or [],
+                    parameter=item.get("parameter") or {},
+                )
+            )
+    return results

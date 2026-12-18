@@ -2,7 +2,6 @@ invoke
 jsonpath-rw
 rfapi
 pytest
-pytest-dependency
 ruff
 
 # Deps for splunk-soar repo tests
