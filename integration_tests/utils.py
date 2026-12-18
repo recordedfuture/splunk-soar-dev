@@ -115,6 +115,14 @@ def get_shared_asset() -> Asset:
     return create_asset()
 
 
+@lru_cache(maxsize=1)
+def get_shared_container_id() -> int:
+    """
+    Create the container that the test run shares
+    """
+    return create_container(name=f"QA {get_run_id()}")
+
+
 def create_container(name) -> int:
     """
     Create an empty container and return its id
