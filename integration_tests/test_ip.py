@@ -1,47 +1,46 @@
-class IpActionTest:
-    def test_ip_reputation(self, client, app_id, ip_artifact):
-        """Test ip reputation"""
-        result = client.run_action(
-            name="Test action",
-            action="ip reputation",
-            container_id=ip_artifact["container_id"],
-            targets=[
-                {
-                    "app_id": app_id,
-                    "assets": [app_id],
-                    "parameters": [{"ip": "4.4.4.4"}],
-                }
-            ],
-        )
-        assert result["riskscore"] == 0
-        assert result["rulecount"] == 0
-        assert result["name"] == "4.4.4.4"
+from integration_tests.constants import KNOWN_IP
+from integration_tests.constants import REPUTATION_KEYS
+from integration_tests.integration_base_test import SoarIntBaseTest
 
-    def test_ip_intelligence(self, client, app_id, ip_artifact):
-        """Test ip intelligence"""
-        result = client.run_action(
-            name="Test action",
-            action="ip intelligence",
-            container_id=ip_artifact["container_id"],
-            targets=[
-                {
-                    "app_id": app_id,
-                    "assets": [app_id],
-                    "parameters": [{"ip": "4.4.4.4"}],
-                }
-            ],
-        )
-        expected_keys = [
-            "risk",
-            "entity",
-            "location",
-            "intelCard",
-            "mitreTags",
-            "aiInsights",
-            "timestamps",
-            "ai_insights",
-            "threatLists",
-            "relatedEntities",
-            "recordedfutureLinks",
-        ]
-        assert list(result.keys()) == expected_keys
+INTELLIGENCE_KEYS = [
+    "risk",
+    "entity",
+    "location",
+    "intelCard",
+    "mitreTags",
+    "aiInsights",
+    "timestamps",
+    "ai_insights",
+    "threatLists",
+    "relatedEntities",
+    "recordedfutureLinks",
+]
+
+
+class IpTest(SoarIntBaseTest):
+    def test_ip_reputation(self):
+        """
+        Verify the reputation of a known IP address
+        """
+        result = self.run_successful_action(action="ip reputation", parameters={"ip": KNOWN_IP})
+        reputation = self.first_data_item(result=result)
+        self.assertCountEqual(reputation.keys(), REPUTATION_KEYS)
+        self.assertEqual(reputation.get("name"), KNOWN_IP)
+        self.assertIn("risk score", result.summary, msg=f"No risk score in the summary: {result.summary}")
+
+    def test_ip_reputation_invalid_ip(self):
+        """
+        Verify that ip reputation rejects an invalid IP address
+        """
+        result = self.run_failing_action(action="ip reputation", parameters={"ip": "999.1.1.1"})
+        self.assertIn("Parameter 'ip' failed validation", result.message)
+
+    def test_ip_intelligence(self):
+        """
+        Verify the intelligence of a known IP address
+        """
+        result = self.run_successful_action(action="ip intelligence", parameters={"ip": KNOWN_IP})
+        intelligence = self.first_data_item(result=result)
+        self.assertCountEqual(intelligence.keys(), INTELLIGENCE_KEYS)
+        self.assertEqual(intelligence.get("entity", {}).get("name"), KNOWN_IP)
+        self.assertIn("riskSummary", result.summary, msg=f"No risk summary in the summary: {result.summary}")

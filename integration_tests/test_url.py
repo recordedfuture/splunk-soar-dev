@@ -1,29 +1,46 @@
-def test_url_reputation(run_action):
-    result = run_action("url intelligence", [{"url": "https://www.example.com"}])
-    expected_keys = [
-        "risk",
-        "entity",
-        "mitreTags",
-        "aiInsights",
-        "timestamps",
-        "ai_insights",
-        "relatedEntities",
-        "recordedfutureLinks",
-    ]
-    assert list(result.keys()) == expected_keys
+import unittest
+
+from integration_tests.constants import KNOWN_URL
+from integration_tests.constants import REPUTATION_KEYS
+from integration_tests.integration_base_test import SoarIntBaseTest
+
+INTELLIGENCE_KEYS = [
+    "risk",
+    "entity",
+    "mitreTags",
+    "aiInsights",
+    "timestamps",
+    "ai_insights",
+    "relatedEntities",
+    "recordedfutureLinks",
+]
 
 
-def test_url_intelligence(run_action):
-    result = run_action("url reputation", [{"url": "https://www.example.com"}])
-    expected_keys = [
-        "id",
-        "name",
-        "type",
-        "evidence",
-        "maxrules",
-        "risklevel",
-        "riskscore",
-        "rulecount",
-        "description",
-    ]
-    assert list(result.keys()) == expected_keys
+class UrlTest(SoarIntBaseTest):
+    def test_url_reputation(self):
+        """
+        Verify the reputation of a known URL
+        """
+        result = self.run_successful_action(action="url reputation", parameters={"url": KNOWN_URL})
+        reputation = self.first_data_item(result=result)
+        self.assertCountEqual(reputation.keys(), REPUTATION_KEYS)
+        self.assertEqual(reputation.get("name"), KNOWN_URL)
+
+    @unittest.expectedFailure
+    def test_url_reputation_with_ampersand(self):
+        """
+        Known defect: the gateway changes "&" in the URL to "&amp;", so the app scores a different URL
+        """
+        url = f"{KNOWN_URL}/a?b=c&d=e"
+        result = self.run_successful_action(action="url reputation", parameters={"url": url})
+        reputation = self.first_data_item(result=result)
+        self.assertEqual(reputation.get("name"), url)
+
+    def test_url_intelligence(self):
+        """
+        Verify the intelligence of a known URL
+        """
+        result = self.run_successful_action(action="url intelligence", parameters={"url": KNOWN_URL})
+        intelligence = self.first_data_item(result=result)
+        self.assertCountEqual(intelligence.keys(), INTELLIGENCE_KEYS)
+        self.assertEqual(intelligence.get("entity", {}).get("name"), KNOWN_URL)

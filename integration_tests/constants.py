@@ -1,0 +1,61 @@
+import os
+from pathlib import Path
+
+PHOST = os.environ.get("PHOST")
+PTOK = os.environ.get("PTOK")
+RF_TOKEN = os.environ.get("RF_TOKEN")
+BASEURL = f"https://{PHOST}/rest"
+# Off for the self-signed certificate of the test instances
+VERIFY_SSL = os.environ.get("SOAR_VERIFY_SSL", "0") == "1"
+
+ROOT = Path(__file__).parent.parent
+MANIFEST_PATH = ROOT / "splunk-soar" / "recordedfuture.json"
+
+RF_BASE_URL = "https://api.recordedfuture.com/gw/phantom"
+ASSET_NAME_PREFIX = "QA asset"
+CONTAINER_TAG = "qa-it"
+ACTION_TIMEOUT_SECONDS = 600
+ACTION_POLL_INTERVAL_SECONDS = 2
+# SHA-1 of empty content, the vault reports it for an empty file
+EMPTY_FILE_SHA1 = "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+
+KNOWN_IP = "8.8.8.8"
+KNOWN_DOMAIN = "google.com"
+KNOWN_HASH = "f3c20ff70c1c69098bcacc8d6857d542661781851d68094d8aa9126a111ad541"
+KNOWN_VULNERABILITY = "CVE-2013-2094"
+KNOWN_URL = "https://www.example.com"
+KNOWN_THREAT_ACTOR = "Killnet"
+KNOWN_ALERT_ID = "1ytolX"
+KNOWN_ALERT_RULE_ID = "nEuIyu"
+# Fixed range with alerts of KNOWN_ALERT_RULE_ID
+KNOWN_ALERT_TIMEFRAME = "[2024-12-21,2024-12-22]"
+LEAKED_CREDENTIALS_DOMAIN = "norsegods.online"
+NO_INFORMATION_MESSAGE = "Recorded Future does not have any information on this indicator."
+
+PLAYBOOK_ALERT_CATEGORIES = [
+    "domain_abuse",
+    "cyber_vulnerability",
+    "code_repo_leakage",
+    "malicious_sites",
+    "identity_novel_exposures",
+    "third_party_risk",
+    "malware_report",
+    "dark_web",
+    "socmed_impersonation",
+]
+THREAT_ASSESSMENT_CONTEXTS = ["c2", "malware", "phishing"]
+LINKS_SEARCH_TIMEFRAMES = ["-90d", "-30d", "-7d"]
+LINKS_SEARCH_SOURCE_TYPES = ["technical", "insikt"]
+ANALYST_NOTE_SERIALIZATIONS = ["id", "min", "full"]
+
+REPUTATION_KEYS = [
+    "id",
+    "name",
+    "type",
+    "evidence",
+    "maxrules",
+    "risklevel",
+    "riskscore",
+    "rulecount",
+    "description",
+]

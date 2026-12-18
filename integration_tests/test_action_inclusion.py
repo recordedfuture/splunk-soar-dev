@@ -1,78 +1,41 @@
-from pathlib import Path
-import json
 import ast
-import os
+import unittest
+from pathlib import Path
 
-ROOT = Path(__file__).parent.parent
+from integration_tests.utils import get_manifest
+
+TESTS_PATH = Path(__file__).parent
 
 
-def extract_test_names(test_folder_path):
+def extract_test_names(test_folder_path) -> dict:
     """
-    Extract all test function and method names from Python test files in the given folder.
-
-    Args:
-        test_folder_path (str): Path to the folder containing test files.
-
-    Returns:
-        dict: Dictionary with file names as keys and lists of test names as values.
+    Get the test method names of each test file
     """
-    test_files = {}
-
-    # Walk through the test directory
-    for root, _, files in os.walk(test_folder_path):
-        for file in files:
-            # Check if file matches test_*.py pattern
-            if file.startswith("test_") and file.endswith(".py"):
-                file_path = os.path.join(root, file)
-                test_names = []
-
-                try:
-                    # Parse Python file
-                    with open(file_path, "r") as f:
-                        tree = ast.parse(f.read(), filename=file)
-
-                    # Extract function and method names
-                    for node in ast.walk(tree):
-                        # Check for standalone test functions
-                        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
-                            test_names.append(node.name)
-
-                        # Check for test methods in classes
-                        elif isinstance(node, ast.ClassDef):
-                            # If class name suggests it's a test class
-                            if "Test" in node.name:
-                                for item in node.body:
-                                    if isinstance(item, ast.FunctionDef) and item.name.startswith("test_"):
-                                        test_names.append(f"{item.name}")
-
-                    if test_names:
-                        test_files[file] = test_names
-                except Exception as e:
-                    print(f"Error processing file {file}: {e}")
-
-    return test_files
+    test_names = {}
+    for test_file in sorted(test_folder_path.glob("test_*.py")):
+        tree = ast.parse(test_file.read_text(encoding="utf-8"), filename=test_file.name)
+        names = [
+            item.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ClassDef)
+            for item in node.body
+            if isinstance(item, ast.FunctionDef) and item.name.startswith("test_")
+        ]
+        if names:
+            test_names[test_file.name] = names
+    return test_names
 
 
-def test_all_actions_tested():
-    """
-    All actions need to have a test method named the same as their identifier.
-    An action with the name "ip reputation" has the identifier "ip_reputation"
-    """
-
-    config = ROOT / "splunk-soar" / "recordedfuture.json"
-    with config.open() as f:
-        data = json.load(f)
-    actions = data["actions"]
-    action_ids = set([a["identifier"].replace("-", "_") for a in actions])
-
-    test_methods = extract_test_names(ROOT / "integration_tests")
-    test_set = set()
-    for test_file, methods in test_methods.items():
-        msg = f"Test method names are not globally unique from file {test_file}: {methods}"
-        assert test_set.isdisjoint(set(methods)), msg
-        test_set = test_set | set(methods)
-
-    test_names = set([name[5:] for name in test_set])
-
-    msg = f"These actions have no tests: {action_ids - test_names}"
-    assert action_ids.issubset(test_names), msg
+class ActionInclusionTest(unittest.TestCase):
+    def test_all_actions_tested(self):
+        """
+        Verify that each app action has a test method named test_<action identifier>
+        """
+        action_ids = {action["identifier"].replace("-", "_") for action in get_manifest()["actions"]}
+        test_names = set()
+        for file_name, names in extract_test_names(test_folder_path=TESTS_PATH).items():
+            with self.subTest(msg=f"Verify test method names of {file_name} are globally unique"):
+                self.assertTrue(test_names.isdisjoint(names), msg=f"Duplicate test method names: {sorted(test_names.intersection(names))}")
+            test_names.update(names)
+        tested_ids = {name.removeprefix("test_") for name in test_names}
+        self.assertTrue(action_ids.issubset(tested_ids), msg=f"These actions have no tests: {sorted(action_ids - tested_ids)}")

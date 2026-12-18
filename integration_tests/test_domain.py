@@ -1,31 +1,48 @@
-def test_domain_intelligence(run_action):
-    result = run_action("domain intelligence", [{"domain": "google.com"}])
-    expected_keys = [
-        "risk",
-        "entity",
-        "intelCard",
-        "mitreTags",
-        "aiInsights",
-        "timestamps",
-        "ai_insights",
-        "threatLists",
-        "relatedEntities",
-        "recordedfutureLinks",
-    ]
-    assert list(result.keys()) == expected_keys
+from recordedfuture.integrations.pi_testing_framework.utils.helpers import generate_random_string
+
+from integration_tests.constants import KNOWN_DOMAIN
+from integration_tests.constants import NO_INFORMATION_MESSAGE
+from integration_tests.constants import REPUTATION_KEYS
+from integration_tests.integration_base_test import SoarIntBaseTest
+
+INTELLIGENCE_KEYS = [
+    "risk",
+    "entity",
+    "intelCard",
+    "mitreTags",
+    "aiInsights",
+    "timestamps",
+    "ai_insights",
+    "threatLists",
+    "relatedEntities",
+    "recordedfutureLinks",
+]
 
 
-def test_domain_reputation(run_action):
-    result = run_action("domain reputation", [{"domain": "google.com"}])
-    expected_keys = [
-        "id",
-        "name",
-        "type",
-        "evidence",
-        "maxrules",
-        "risklevel",
-        "riskscore",
-        "rulecount",
-        "description",
-    ]
-    assert list(result.keys()) == expected_keys
+class DomainTest(SoarIntBaseTest):
+    def test_domain_reputation(self):
+        """
+        Verify the reputation of a known domain
+        """
+        result = self.run_successful_action(action="domain reputation", parameters={"domain": KNOWN_DOMAIN})
+        reputation = self.first_data_item(result=result)
+        self.assertCountEqual(reputation.keys(), REPUTATION_KEYS)
+        self.assertEqual(reputation.get("name"), KNOWN_DOMAIN)
+
+    def test_domain_intelligence(self):
+        """
+        Verify the intelligence of a known domain
+        """
+        result = self.run_successful_action(action="domain intelligence", parameters={"domain": KNOWN_DOMAIN})
+        intelligence = self.first_data_item(result=result)
+        self.assertCountEqual(intelligence.keys(), INTELLIGENCE_KEYS)
+        self.assertEqual(intelligence.get("entity", {}).get("name"), KNOWN_DOMAIN)
+
+    def test_domain_intelligence_unknown_domain(self):
+        """
+        Verify that domain intelligence reports no information for an unknown domain
+        """
+        domain = f"qa-{generate_random_string(include_lowercase_only=True)}.com"
+        result = self.run_successful_action(action="domain intelligence", parameters={"domain": domain})
+        self.assertEqual(result.message, NO_INFORMATION_MESSAGE)
+        self.assertEqual(result.data, [])
