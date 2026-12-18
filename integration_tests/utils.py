@@ -17,6 +17,7 @@ from integration_tests.constants import MANIFEST_PATH
 from integration_tests.constants import PTOK
 from integration_tests.constants import RF_BASE_URL
 from integration_tests.constants import RF_TOKEN
+from integration_tests.constants import TEST_ARTIFACTS
 from integration_tests.constants import VERIFY_SSL
 
 ACTION_RUN_ACTIVE_STATUSES = ("pending", "running")
@@ -26,6 +27,11 @@ class Asset(NamedTuple):
     id: int
     app_id: int
     name: str
+
+
+class Container(NamedTuple):
+    id: int
+    artifact_ids: dict
 
 
 class ActionResult(NamedTuple):
@@ -116,23 +122,44 @@ def get_shared_asset() -> Asset:
 
 
 @lru_cache(maxsize=1)
-def get_shared_container_id() -> int:
+def get_shared_container() -> Container:
     """
-    Create the container that the test run shares
+    Create the container with the test artifacts that the test run shares
     """
-    return create_container(name=f"QA {get_run_id()}")
+    return create_container(name=f"QA {get_run_id()}", artifacts=TEST_ARTIFACTS)
 
 
-def create_container(name) -> int:
+def create_container(name, artifacts=None) -> Container:
     """
-    Create an empty container and return its id
+    Create a container with artifacts and return its id and the artifact id of each artifact value
     """
-    payload = {"name": name, "label": "events", "description": "Integration test container", "tags": [CONTAINER_TAG]}
+    artifacts = artifacts or []
+    payload = {
+        "name": name,
+        "label": "events",
+        "description": "Integration test container",
+        "tags": [CONTAINER_TAG],
+        "artifacts": [
+            {
+                "name": artifact["name"],
+                "label": "event",
+                # Do not start the active playbooks of the instance
+                "run_automation": False,
+                "cef": {artifact["cef_field"]: artifact["value"]},
+                "cef_types": {artifact["cef_field"]: artifact["cef_types"]},
+            }
+            for artifact in artifacts
+        ],
+    }
     resp = do_soar_request(path="/container", method="POST", payload=payload)
     container_id = resp.get("id")
     if not container_id:
         raise TestException(f'No container id in the response to create container "{name}": {resp}')
-    return container_id
+    artifact_results = resp.get("artifacts", [])
+    if len(artifact_results) != len(artifacts) or not all(result.get("success") for result in artifact_results):
+        raise TestException(f'Not all artifacts were created in container "{name}": {resp}')
+    artifact_ids = {artifact["value"]: result["id"] for artifact, result in zip(artifacts, artifact_results, strict=True)}
+    return Container(id=container_id, artifact_ids=artifact_ids)
 
 
 def get_asset_container_count(asset_id) -> int:

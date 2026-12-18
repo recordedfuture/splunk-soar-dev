@@ -10,13 +10,13 @@ from integration_tests.constants import PTOK
 from integration_tests.constants import RF_TOKEN
 from integration_tests.utils import ActionResult
 from integration_tests.utils import get_shared_asset
-from integration_tests.utils import get_shared_container_id
+from integration_tests.utils import get_shared_container
 from integration_tests.utils import run_action
 
 
 class SoarIntBaseTest(unittest.TestCase):
     asset = None
-    container_id = None
+    container = None
 
     @classmethod
     def setUpClass(cls):
@@ -28,19 +28,28 @@ class SoarIntBaseTest(unittest.TestCase):
         if not PHOST or not PTOK or not RF_TOKEN:
             raise TestException("This test script must be called with the environment variables PHOST, PTOK and RF_TOKEN set.")
         cls.asset = get_shared_asset()
-        cls.container_id = get_shared_container_id()
+        cls.container = get_shared_container()
 
     def setUp(self):
         logger.debug(f'*** Starting test: "{self._testMethodName}"')
 
+    def get_artifact_context(self, parameters) -> dict:
+        """
+        Get the context of the first artifact with a parameter value, as SOAR sets it when a user runs an action on an artifact
+        """
+        artifact_ids = self.container.artifact_ids
+        artifact_id = next((artifact_ids[value] for value in parameters.values() if isinstance(value, str) and value in artifact_ids), None)
+        return {"context": {"artifact_id": artifact_id}} if artifact_id else {}
+
     def run_action(self, action, parameters=None, asset=None) -> ActionResult:
         """
-        Run an app action and return its action result
+        Run an app action, on the artifact with a parameter value if there is one, and return its action result
         """
+        parameters = parameters or {}
         results = run_action(
             action=action,
-            parameters=[parameters or {}],
-            container_id=self.container_id,
+            parameters=[{**parameters, **self.get_artifact_context(parameters=parameters)}],
+            container_id=self.container.id,
             asset=asset or self.asset,
         )
         self.assertEqual(len(results), 1, msg=f'Expected one action result for "{action}", got: {results}')

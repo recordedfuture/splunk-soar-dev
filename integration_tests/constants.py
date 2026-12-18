@@ -32,6 +32,16 @@ KNOWN_ALERT_TIMEFRAME = "[2024-12-21,2024-12-22]"
 LEAKED_CREDENTIALS_DOMAIN = "norsegods.online"
 NO_INFORMATION_MESSAGE = "Recorded Future does not have any information on this indicator."
 
+# Artifacts of the test run container, actions with one of these values run on the artifact as a user runs them in the UI
+TEST_ARTIFACTS = [
+    {"name": "QA IP address", "cef_field": "destinationAddress", "value": KNOWN_IP, "cef_types": ["ip"]},
+    {"name": "QA domain", "cef_field": "destinationDnsDomain", "value": KNOWN_DOMAIN, "cef_types": ["domain"]},
+    {"name": "QA hash", "cef_field": "fileHash", "value": KNOWN_HASH, "cef_types": ["hash", "sha256"]},
+    {"name": "QA URL", "cef_field": "requestURL", "value": KNOWN_URL, "cef_types": ["url"]},
+    {"name": "QA vulnerability", "cef_field": "cve", "value": KNOWN_VULNERABILITY, "cef_types": ["cve", "vulnerability"]},
+    {"name": "QA leaked credentials domain", "cef_field": "destinationDnsDomain", "value": LEAKED_CREDENTIALS_DOMAIN, "cef_types": ["domain"]},
+]
+
 PLAYBOOK_ALERT_CATEGORIES = [
     "domain_abuse",
     "cyber_vulnerability",

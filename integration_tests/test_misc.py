@@ -31,9 +31,9 @@ class DetectionRuleTest(SoarIntBaseTest):
         Get the container attachments of the rule files
         """
         attachments = [
-            attachment for attachment in get_container_attachments(container_id=self.container_id) if attachment.get("name") in file_names
+            attachment for attachment in get_container_attachments(container_id=self.container.id) if attachment.get("name") in file_names
         ]
-        self.assertTrue(attachments, msg=f"No attachments for the rule files {file_names} in container {self.container_id}")
+        self.assertTrue(attachments, msg=f"No attachments for the rule files {file_names} in container {self.container.id}")
         return attachments
 
     def test_detection_rule_search(self):
