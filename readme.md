@@ -55,11 +55,21 @@ The `inv package` command will create a package with the release version as stat
 
 ## Testing
 
-There are some unittests in the splunk-soar app, so you can run them from there. The description below goes for the integration tests in this directory.
+This repo has two test suites:
 
-In `test_action_inclusion`, we do assert that all actions have test method associated with them.
+- **App unit tests** in `splunk-soar/tests`. They use mocks and run with pytest:
 
-To run the integration tests start splunk-soar in smeden.
+  ```shell
+  pytest -c splunk-soar/pytest.ini splunk-soar/tests
+  ```
+
+- **Integration tests** in `integration_tests/`. They run with `unittest` against a live Splunk SOAR instance with the app installed. They send all REST calls through `do_request` of `pi-testing-framework`.
+
+### Integration tests
+
+#### 1. Start a Splunk SOAR instance
+
+Start splunk-soar in smeden:
 
 ```bash
 @smeden create_int splunk_soar dev current 72
@@ -71,13 +81,36 @@ Login
 username: soar_local_admin
 password: (check keeper at Admin login for splunk soar)
 
-Once splunk is started you need to get an auth token to the instance. You'll find this auth token in
+#### 2. Install the app
 
-- `Administration > User Managment > Users > Add User > Select automation`.
+Build the package with `inv package` and install it (see [Install the app on host](#install-the-app-on-host)).
+You do not need to configure an asset. The tests create their own assets.
 
-There may already be an automation user, in which case you can use the token from there. The automation user needs the role `Observer` to work.
+#### 3. Get a token for the automation user
 
-Set the environment variables, you can use .env.example and create your own .env
+Go to `Administration > User Management > Users` and open the `automation` user (or add a user of type automation). Copy its token.
+
+The user needs the role `Administrator`. The tests create assets and read apps, and the `Automation` role alone gets HTTP 403 for these calls.
+
+#### 4. Install the dependencies
+
+`pi-testing-framework` is an internal package. Install it from Artifactory (VPN required):
+
+```shell
+pip install -r requirements.txt
+pip install -r integration_tests/requirements.txt --index-url https://repo.recfut.com/artifactory/api/pypi/python/simple
+```
+
+#### 5. Set the environment variables
+
+You can copy `.env.example` to your own env file and source it.
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `PHOST` | yes | Host name of the SOAR instance, for example `in-1137a.recfut.net` |
+| `PTOK` | yes | Token of the automation user (`ph-auth-token`) |
+| `RF_TOKEN` | yes | Recorded Future API token. The tests put it in the assets that they create |
+| `SOAR_VERIFY_SSL` | no | Set to `1` to verify the TLS certificate. Off by default for the self-signed certificate of test instances |
 
 ```bash
 export PHOST="in-1137a.recfut.net"
@@ -85,15 +118,44 @@ export PTOK=<token>
 export RF_TOKEN=<token>
 ```
 
-Run it!
+#### 6. Run the tests
+
+Run the commands from the repo root:
 
 ```shell
-pytest integration_tests
+# All integration tests
+python -m unittest discover -s integration_tests -t .
 
-# This is unittests only in the splunk-soar app.
-pytest -c splunk-soar/pytest.ini splunk-soar/tests
+# One file, one class or one test
+python -m unittest integration_tests.test_ip
+python -m unittest integration_tests.test_ip.IpTest
+python -m unittest integration_tests.test_ip.IpTest.test_ip_reputation
 ```
 
+A full run takes about 11 minutes (73 tests).
+
+#### What the tests change
+
+On the SOAR instance:
+
+- Each test run creates one asset `QA asset <random>` that all tests share. The tests for a wrong token and for on poll create more assets. The tests do not delete assets.
+- Each test class creates one container with the tag `qa-it`. The on poll test ingests one malicious sites playbook alert. The tests do not delete containers.
+
+In the Recorded Future account of `RF_TOKEN`:
+
+- `alert update` sets alert `1ytolX` to `New` and adds the note `Test note <random>`.
+- `playbook alert update` sets the priority of the first playbook alert to `High` and adds a log message.
+- The list tests add and remove `8.8.8.8` in the first list of type `entity`.
+- `collective insights submit` sends the sample IP address of `pi-testing-framework` once per run.
+- The list creation tests are skipped, because the app has no action to delete lists.
+
+#### Rules for the integration tests
+
+- Each action in `splunk-soar/recordedfuture.json` must have a test method `test_<action identifier>` (with `-` changed to `_`). Test method names must be unique in all test files. `test_action_inclusion.py` checks this.
+- Use the helpers in `integration_tests/utils.py` and the base class `SoarIntBaseTest` in `integration_tests/integration_base_test.py`. Put shared test data in `integration_tests/constants.py`.
+- A test for a known app defect keeps the correct expected result and has the decorator `@unittest.expectedFailure`. Its docstring starts with `Known defect:`. When the app is fixed, unittest reports an unexpected success and the run fails. Then remove the decorator.
+- `@unittest.expectedFailure` also hides errors (for example a network error), and it stops a test at the first failing `subTest`.
+- `test_data_paths.py` checks that the data paths declared in `recordedfuture.json` match the real action results. Actions that do not match today are in `KNOWN_MISMATCH_ACTIONS`. When you fix an action, move it out of that list.
 
 ### Install the app on host
 
