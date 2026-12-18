@@ -8,7 +8,6 @@ from urllib3.exceptions import InsecureRequestWarning
 from integration_tests.constants import PHOST
 from integration_tests.constants import PTOK
 from integration_tests.constants import RF_TOKEN
-from integration_tests.constants import VERIFY_SSL
 from integration_tests.utils import ActionResult
 from integration_tests.utils import get_shared_asset
 from integration_tests.utils import get_shared_container_id
@@ -25,8 +24,7 @@ class SoarIntBaseTest(unittest.TestCase):
         Verify the environment and get the asset and the container that the test run shares
         """
         warnings.simplefilter("ignore", ResourceWarning)
-        if not VERIFY_SSL:
-            warnings.simplefilter("ignore", InsecureRequestWarning)
+        warnings.simplefilter("ignore", InsecureRequestWarning)
         if not PHOST or not PTOK or not RF_TOKEN:
             raise TestException("This test script must be called with the environment variables PHOST, PTOK and RF_TOKEN set.")
         cls.asset = get_shared_asset()
