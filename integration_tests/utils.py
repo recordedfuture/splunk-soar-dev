@@ -126,7 +126,7 @@ def get_shared_container() -> Container:
     """
     Create the container with the test artifacts that the test run shares
     """
-    return create_container(name=f"QA {get_run_id()}", artifacts=TEST_ARTIFACTS)
+    return create_container(name=f"QA container {get_run_id()}", artifacts=TEST_ARTIFACTS)
 
 
 def create_container(name, artifacts=None) -> Container:
@@ -212,7 +212,7 @@ def run_action(action, parameters, container_id, asset, timeout=ACTION_TIMEOUT_S
     payload = {
         "action": action,
         "container_id": container_id,
-        "name": f"QA {action}",
+        "name": f"QA action {action}",
         "targets": [{"app_id": asset.app_id, "assets": [asset.id], "parameters": parameters}],
     }
     resp = do_soar_request(path="/action_run", method="POST", payload=payload)
