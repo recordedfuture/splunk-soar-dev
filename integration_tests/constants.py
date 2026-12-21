@@ -24,7 +24,7 @@ ACTION_POLL_INTERVAL_SECONDS = 2
 # SHA-1 of empty content, the vault reports it for an empty file
 EMPTY_FILE_SHA1 = "da39a3ee5e6b4b0d3255bfef95601890afd80709"
 
-# IOC samples of pi-testing-framework (BaseTest.set_ioc_data) for TEST_ENV
+# IOC samples for TEST_ENV
 BaseTest.set_ioc_data()
 IOC_SAMPLES = BaseTest.samples
 

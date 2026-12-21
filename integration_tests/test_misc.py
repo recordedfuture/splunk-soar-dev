@@ -76,7 +76,7 @@ class LinksSearchTest(SoarIntBaseTest):
 
     def test_links_search_timeframes(self):
         """
-        Verify the links search for each timeframe that succeeds today
+        Verify the links search for the timeframes -90d, -30d and -7d
         """
         for timeframe in LINKS_SEARCH_TIMEFRAMES:
             with self.subTest(msg=f"Verify links search with timeframe {timeframe}"):
@@ -106,7 +106,7 @@ class LinksSearchTest(SoarIntBaseTest):
 class CollectiveInsightsTest(SoarIntBaseTest):
     def test_collective_insights_submit(self):
         """
-        Verify the submission of the sample IP address of pi-testing-framework to Collective Insights
+        Verify the submission of an IP address to Collective Insights
         """
         parameters = {"entity_name": sample_entities["ip"], "entity_type": "ip"}
         result = self.run_successful_action(action="collective insights submit", parameters=parameters)

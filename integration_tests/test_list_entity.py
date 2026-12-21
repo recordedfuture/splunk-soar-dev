@@ -40,7 +40,7 @@ class ListTest(SoarIntBaseTest):
     @unittest.skip(LIST_CREATION_DISABLED)
     def test_list_create(self):
         """
-        Verify the creation of a list, disabled because each run creates a new list in the Recorded Future account and the app has no action to delete lists
+        Verify the creation of a list
         """
         parameters = {"list_name": f"QA list {generate_random_string()}", "entity_types": "entity"}
         result = self.run_successful_action(action="create list", parameters=parameters)

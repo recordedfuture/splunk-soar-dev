@@ -206,8 +206,7 @@ def wait_for_result(
     timeout=30,
 ):
     """
-    Call func until bool(result) is expected_result or the timeout ends, and return the last result.
-    The logic is the same as wait_for_result in recfut/app-splunk integration_tests/utils.py
+    Call func until bool(result) is expected_result or the timeout ends, and return the last result
     """
     if name is None:
         name = func.__name__

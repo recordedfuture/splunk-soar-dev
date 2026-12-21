@@ -122,7 +122,7 @@ class DataPathTest(SoarIntBaseTest):
 
     def test_declared_data_paths(self):
         """
-        Verify the declared data paths of the actions that match today
+        Verify that the declared data paths of the actions match their action results
         """
         actions = [
             action for action in [*ACTION_PARAMETERS, *LIST_ID_ACTIONS, *PLAYBOOK_ALERT_ID_ACTIONS] if action not in KNOWN_MISMATCH_ACTIONS
