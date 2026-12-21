@@ -81,7 +81,7 @@ class DataPathTest(SoarIntBaseTest):
             self.assertTrue(alerts, msg="No malicious sites playbook alert found")
             return {"alert_id": alerts[0].get("playbook_alert_id")}
         self.assertIn(action, ACTION_PARAMETERS, msg=f'No happy path parameters for "{action}"')
-        return ACTION_PARAMETERS[action]
+        return ACTION_PARAMETERS.get(action)
 
     def get_data_path_problems(self, action, result) -> list:
         """
@@ -94,13 +94,13 @@ class DataPathTest(SoarIntBaseTest):
         ]
         missing_summary_keys, missing_data_keys, paths_without_star = set(), set(), set()
         for output in get_manifest_action(name=action).get("output", []):
-            parts = output["data_path"].split(".")
+            parts = output.get("data_path").split(".")
             if len(parts) < 3:
                 continue
             if parts[:2] == ["action_result", "summary"] and parts[2] not in result.summary:
                 missing_summary_keys.add(parts[2])
             elif parts[:2] == ["action_result", "data"] and parts[2] != "*":
-                paths_without_star.add(output["data_path"])
+                paths_without_star.add(output.get("data_path"))
             elif parts[:3] == ["action_result", "data", "*"] and len(parts) > 3:
                 if not any(isinstance(item, dict) and parts[3] in item for item in result.data):
                     missing_data_keys.add(parts[3])

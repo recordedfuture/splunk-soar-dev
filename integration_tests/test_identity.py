@@ -11,7 +11,7 @@ class IdentityTest(SoarIntBaseTest):
         result = self.run_action(action="identity leaked credentials search", parameters=parameters, is_successful=True)
         response = self.get_first_data_item(result=result)
         self.assertIn("detections", response, msg=f"No detections key in the response: {response.keys()}")
-        return response["detections"]
+        return response.get("detections")
 
     def test_identity_leaked_credentials(self):
         """

@@ -75,7 +75,7 @@ def get_manifest_action(name) -> dict:
     """
     Get an action of the app manifest by its name
     """
-    action = next((action for action in get_manifest()["actions"] if action["action"] == name), None)
+    action = next((action for action in get_manifest().get("actions", []) if action.get("action") == name), None)
     if not action:
         raise TestException(f'Action "{name}" not found in {MANIFEST_PATH}')
     return action
@@ -89,8 +89,8 @@ def create_asset(api_token=RF_TOKEN, configuration=None) -> Asset:
     name = f"{ASSET_NAME_PREFIX} {generate_random_string()}"
     payload = {
         "name": name,
-        "product_vendor": manifest["product_vendor"],
-        "product_name": manifest["product_name"],
+        "product_vendor": manifest.get("product_vendor"),
+        "product_name": manifest.get("product_name"),
         "configuration": {
             "recordedfuture_base_url": RF_BASE_URL,
             "recordedfuture_api_token": api_token,
@@ -145,12 +145,12 @@ def create_container(name, artifacts=None) -> Container:
         "tags": [CONTAINER_TAG],
         "artifacts": [
             {
-                "name": artifact["name"],
+                "name": artifact.get("name"),
                 "label": "event",
                 # Do not start the active playbooks of the instance
                 "run_automation": False,
-                "cef": {artifact["cef_field"]: artifact["value"]},
-                "cef_types": {artifact["cef_field"]: artifact["cef_types"]},
+                "cef": {artifact.get("cef_field"): artifact.get("value")},
+                "cef_types": {artifact.get("cef_field"): artifact.get("cef_types")},
             }
             for artifact in artifacts
         ],
@@ -162,7 +162,7 @@ def create_container(name, artifacts=None) -> Container:
     artifact_results = resp.get("artifacts", [])
     if len(artifact_results) != len(artifacts) or not all(result.get("success") for result in artifact_results):
         raise TestException(f'Not all artifacts were created in container "{name}": {resp}')
-    artifact_ids = {artifact["value"]: result["id"] for artifact, result in zip(artifacts, artifact_results, strict=True)}
+    artifact_ids = {artifact.get("value"): result.get("id") for artifact, result in zip(artifacts, artifact_results, strict=True)}
     return Container(id=container_id, artifact_ids=artifact_ids)
 
 
@@ -171,7 +171,7 @@ def get_asset_container_count(asset_id) -> int:
     Count the containers that an asset ingested
     """
     resp = do_soar_request(path="/container", params={"_filter_asset": asset_id, "page_size": 1})
-    return resp["count"]
+    return resp.get("count")
 
 
 def get_asset_containers(asset_id) -> list:
@@ -279,7 +279,7 @@ def run_action(action, parameters, container_id, asset, timeout=ACTION_TIMEOUT_S
 
     results = []
     for app_run in do_soar_request(path=f"/action_run/{action_run_id}/app_runs").get("data", []):
-        for item in do_soar_request(path=f"/app_run/{app_run['id']}/action_result").get("data", []):
+        for item in do_soar_request(path=f"/app_run/{app_run.get('id')}/action_result").get("data", []):
             results.append(
                 ActionResult(
                     status=item.get("status"),

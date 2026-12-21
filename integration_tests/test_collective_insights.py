@@ -8,7 +8,7 @@ class CollectiveInsightsTest(SoarIntBaseTest):
         """
         Verify the submission of an IP address to Collective Insights
         """
-        parameters = {"entity_name": sample_entities["ip"], "entity_type": "ip"}
+        parameters = {"entity_name": sample_entities.get("ip"), "entity_type": "ip"}
         result = self.run_action(action="collective insights submit", parameters=parameters, is_successful=True)
         submission = self.get_first_data_item(result=result)
         self.assertEqual(

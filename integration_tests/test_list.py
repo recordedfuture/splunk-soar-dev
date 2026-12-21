@@ -46,7 +46,7 @@ class ListTest(SoarIntBaseTest):
         result = self.run_action(action="create list", parameters=parameters, is_successful=True)
         created_list = self.get_first_data_item(result=result)
         self.assertCountEqual(created_list.keys(), LIST_KEYS)
-        self.assertEqual(created_list.get("name"), parameters["list_name"])
+        self.assertEqual(created_list.get("name"), parameters.get("list_name"))
 
     def test_list_search(self):
         """

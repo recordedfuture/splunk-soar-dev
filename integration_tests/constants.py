@@ -28,13 +28,13 @@ EMPTY_FILE_SHA1 = "da39a3ee5e6b4b0d3255bfef95601890afd80709"
 BaseTest.set_ioc_data()
 IOC_SAMPLES = BaseTest.samples
 
-KNOWN_IP = IOC_SAMPLES["ip"][0]
-SECOND_IP = IOC_SAMPLES["ip"][1]
+KNOWN_IP = IOC_SAMPLES.get("ip")[0]
+SECOND_IP = IOC_SAMPLES.get("ip")[1]
 # The domain has detection rules, the IP addresses have none
-KNOWN_DOMAIN = IOC_SAMPLES["domain"][0]
-KNOWN_HASH = IOC_SAMPLES["hash"][0]
-KNOWN_VULNERABILITY = IOC_SAMPLES["vulnerability"][0]
-KNOWN_URL = IOC_SAMPLES["url"][1]
+KNOWN_DOMAIN = IOC_SAMPLES.get("domain")[0]
+KNOWN_HASH = IOC_SAMPLES.get("hash")[0]
+KNOWN_VULNERABILITY = IOC_SAMPLES.get("vulnerability")[0]
+KNOWN_URL = IOC_SAMPLES.get("url")[1]
 KNOWN_THREAT_ACTOR = "Killnet"
 KNOWN_ALERT_ID = "BawkRxK"
 KNOWN_ALERT_RULE_ID = "n4mLkw"

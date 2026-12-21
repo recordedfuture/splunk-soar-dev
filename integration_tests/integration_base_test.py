@@ -43,7 +43,9 @@ class SoarIntBaseTest(unittest.TestCase):
         Get the context of the first artifact with a parameter value, as SOAR sets it when a user runs an action on an artifact
         """
         artifact_ids = self.container.artifact_ids
-        artifact_id = next((artifact_ids[value] for value in parameters.values() if isinstance(value, str) and value in artifact_ids), None)
+        artifact_id = next(
+            (artifact_ids.get(value) for value in parameters.values() if isinstance(value, str) and value in artifact_ids), None
+        )
         return {"context": {"artifact_id": artifact_id}} if artifact_id else {}
 
     def run_action(self, action, parameters=None, asset=None, is_successful=True) -> ActionResult:
