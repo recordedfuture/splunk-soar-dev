@@ -28,10 +28,10 @@ KNOWN_HASH = "f3c20ff70c1c69098bcacc8d6857d542661781851d68094d8aa9126a111ad541"
 KNOWN_VULNERABILITY = "CVE-2013-2094"
 KNOWN_URL = "https://www.example.com"
 KNOWN_THREAT_ACTOR = "Killnet"
-KNOWN_ALERT_ID = "1ytolX"
-KNOWN_ALERT_RULE_ID = "nEuIyu"
-# Fixed range with alerts of KNOWN_ALERT_RULE_ID
-KNOWN_ALERT_TIMEFRAME = "[2024-12-21,2024-12-22]"
+KNOWN_ALERT_ID = "BawkRxK"
+KNOWN_ALERT_RULE_ID = "n4mLkw"
+# Fixed range with alerts of KNOWN_ALERT_RULE_ID, KNOWN_ALERT_ID is one of them
+KNOWN_ALERT_TIMEFRAME = "[2026-12-18,2026-12-19]"
 LEAKED_CREDENTIALS_DOMAIN = "norsegods.online"
 NO_INFORMATION_MESSAGE = "Recorded Future does not have any information on this indicator."
 

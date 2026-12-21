@@ -143,7 +143,7 @@ On the SOAR instance:
 
 In the Recorded Future account of `RF_TOKEN`:
 
-- `alert update` sets alert `1ytolX` to `New` and adds the note `Test note <random>`.
+- `alert update` sets alert `BawkRxK` to `New` and adds the note `Test note <random>`.
 - `playbook alert update` sets the priority of the first playbook alert to `High` and adds a log message.
 - The list tests add and remove `8.8.8.8` in the first list of type `entity`.
 - `collective insights submit` sends the sample IP address of `pi-testing-framework` once per run.
