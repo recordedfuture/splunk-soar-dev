@@ -37,6 +37,8 @@ KNOWN_DOMAIN = IOC_SAMPLES.get("domain")[0]
 KNOWN_HASH = IOC_SAMPLES.get("hash")[0]
 KNOWN_VULNERABILITY = IOC_SAMPLES.get("vulnerability")[0]
 KNOWN_URL = IOC_SAMPLES.get("url")[1]
+# The same sample IP address that the gateway tests submit to Collective Insights
+COLLECTIVE_INSIGHTS_IP = IOC_SAMPLES.get("ip")[-1]
 # Values that Recorded Future cannot resolve, the gateway returns an empty result for them
 UNKNOWN_HASH = "abc"
 UNKNOWN_VULNERABILITY = "CVE-0000-00000"
