@@ -40,8 +40,8 @@ class PlaybookAlertTest(SoarIntBaseTest):
         """
         Search playbook alerts and return the found alerts
         """
-        result = self.run_successful_action(action="playbook alerts search", parameters=parameters)
-        alerts = self.first_data_item(result=result)
+        result = self.run_action(action="playbook alerts search", parameters=parameters, is_successful=True)
+        alerts = self.get_first_data_item(result=result)
         self.assertTrue(alerts, msg=f"No playbook alerts found for {parameters}")
         return alerts
 
@@ -72,13 +72,13 @@ class PlaybookAlertTest(SoarIntBaseTest):
         """
         Verify that the playbook alerts search fails for an unknown category
         """
-        self.run_failing_action(action="playbook alerts search", parameters={"category": f"qa_{generate_random_string()}"})
+        self.run_action(action="playbook alerts search", parameters={"category": f"qa_{generate_random_string()}"}, is_successful=False)
 
     def test_playbook_alerts_search_invalid_from_date(self):
         """
         Verify that the playbook alerts search fails for an invalid date
         """
-        self.run_failing_action(action="playbook alerts search", parameters={"from_date": "not-a-date"})
+        self.run_action(action="playbook alerts search", parameters={"from_date": "not-a-date"}, is_successful=False)
 
     def test_playbook_alert_details(self):
         """
@@ -87,8 +87,8 @@ class PlaybookAlertTest(SoarIntBaseTest):
         for category in PLAYBOOK_ALERT_CATEGORIES:
             with self.subTest(msg=f"Verify playbook alert details for category {category}"):
                 alert_id = self.search_playbook_alerts(parameters={"category": category})[0].get("playbook_alert_id")
-                result = self.run_successful_action(action="playbook alert details", parameters={"alert_id": alert_id})
-                details = self.first_data_item(result=result)
+                result = self.run_action(action="playbook alert details", parameters={"alert_id": alert_id}, is_successful=True)
+                details = self.get_first_data_item(result=result)
                 self.assertCountEqual(details.keys(), DETAILS_KEYS + CATEGORY_DETAILS_KEYS.get(category, []))
                 self.assertEqual(details.get("playbook_alert_id"), alert_id)
                 self.assertEqual(details.get("category"), category)
@@ -98,15 +98,15 @@ class PlaybookAlertTest(SoarIntBaseTest):
         """
         Verify that the playbook alert details fail for an unknown alert
         """
-        self.run_failing_action(action="playbook alert details", parameters={"alert_id": f"qa-{generate_random_string()}"})
+        self.run_action(action="playbook alert details", parameters={"alert_id": f"qa-{generate_random_string()}"}, is_successful=False)
 
     def test_malicious_sites_playbook_alert(self):
         """
         Verify the evidence of a malicious sites playbook alert
         """
         alert_id = self.search_playbook_alerts(parameters={"category": "malicious_sites"})[0].get("playbook_alert_id")
-        result = self.run_successful_action(action="playbook alert details", parameters={"alert_id": alert_id})
-        details = self.first_data_item(result=result)
+        result = self.run_action(action="playbook alert details", parameters={"alert_id": alert_id}, is_successful=True)
+        details = self.get_first_data_item(result=result)
         self.assertEqual(details.get("panel_status", {}).get("case_rule_label"), "Malicious Sites")
         attackers = details.get("panel_evidence_summary", {}).get("attackers")
         self.assertTrue(attackers, msg=f"No attackers in playbook alert {alert_id}")
@@ -114,7 +114,9 @@ class PlaybookAlertTest(SoarIntBaseTest):
             with self.subTest(msg=f"Verify attacker of playbook alert {alert_id}"):
                 self.assertTrue(attacker.get("attacker"), msg=f"Empty attacker: {attacker}")
         screenshots = [screenshot for attacker in attackers for screenshot in attacker.get("screenshots", [])]
-        self.assertTrue(any(screenshot.get("image_id") for screenshot in screenshots), msg=f"No screenshot image in playbook alert {alert_id}")
+        self.assertTrue(
+            any(screenshot.get("image_id") for screenshot in screenshots), msg=f"No screenshot image in playbook alert {alert_id}"
+        )
 
     def test_update_playbook_alert(self):
         """
@@ -122,9 +124,9 @@ class PlaybookAlertTest(SoarIntBaseTest):
         """
         alert_id = self.search_playbook_alerts(parameters={})[0].get("playbook_alert_id")
         parameters = {"alert_id": alert_id, "priority": "High", "log_message": f"Test PBA note {generate_random_string()}"}
-        result = self.run_successful_action(action="playbook alert update", parameters=parameters)
-        update = self.first_data_item(result=result)
+        result = self.run_action(action="playbook alert update", parameters=parameters, is_successful=True)
+        update = self.get_first_data_item(result=result)
         self.assertCountEqual(update.keys(), ["status"])
-        result = self.run_successful_action(action="playbook alert details", parameters={"alert_id": alert_id})
-        details = self.first_data_item(result=result)
+        result = self.run_action(action="playbook alert details", parameters={"alert_id": alert_id}, is_successful=True)
+        details = self.get_first_data_item(result=result)
         self.assertEqual(details.get("panel_status", {}).get("priority"), "High")

@@ -15,8 +15,8 @@ class DetectionRuleTest(SoarIntBaseTest):
         """
         Run the detection rule search for the known domain and return the names of the rule files
         """
-        result = self.run_successful_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY)
-        detection_rules = self.first_data_item(result=result)
+        result = self.run_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY, is_successful=True)
+        detection_rules = self.get_first_data_item(result=result)
         self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_DOMAIN}")
         file_names = [rule.get("file_name") for detection_rule in detection_rules for rule in detection_rule.get("rules", [])]
         self.assertTrue(file_names, msg=f"No rule files in the detection rules: {detection_rules}")
@@ -36,8 +36,8 @@ class DetectionRuleTest(SoarIntBaseTest):
         """
         Verify the detection rule search and the rule files in the container
         """
-        result = self.run_successful_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY)
-        detection_rules = self.first_data_item(result=result)
+        result = self.run_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY, is_successful=True)
+        detection_rules = self.get_first_data_item(result=result)
         self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_DOMAIN}")
         self.assertCountEqual(detection_rules[0].keys(), DETECTION_RULE_KEYS)
         file_names = [rule.get("file_name") for detection_rule in detection_rules for rule in detection_rule.get("rules", [])]

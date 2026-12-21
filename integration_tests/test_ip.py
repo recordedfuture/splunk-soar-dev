@@ -22,8 +22,8 @@ class IpTest(SoarIntBaseTest):
         """
         Verify the reputation of a known IP address
         """
-        result = self.run_successful_action(action="ip reputation", parameters={"ip": KNOWN_IP})
-        reputation = self.first_data_item(result=result)
+        result = self.run_action(action="ip reputation", parameters={"ip": KNOWN_IP}, is_successful=True)
+        reputation = self.get_first_data_item(result=result)
         self.assertCountEqual(reputation.keys(), REPUTATION_KEYS)
         self.assertEqual(reputation.get("name"), KNOWN_IP)
         self.assertIn("risk score", result.summary, msg=f"No risk score in the summary: {result.summary}")
@@ -32,15 +32,15 @@ class IpTest(SoarIntBaseTest):
         """
         Verify that ip reputation rejects an invalid IP address
         """
-        result = self.run_failing_action(action="ip reputation", parameters={"ip": "999.1.1.1"})
+        result = self.run_action(action="ip reputation", parameters={"ip": "999.1.1.1"}, is_successful=False)
         self.assertIn("Parameter 'ip' failed validation", result.message)
 
     def test_ip_intelligence(self):
         """
         Verify the intelligence of a known IP address
         """
-        result = self.run_successful_action(action="ip intelligence", parameters={"ip": KNOWN_IP})
-        intelligence = self.first_data_item(result=result)
+        result = self.run_action(action="ip intelligence", parameters={"ip": KNOWN_IP}, is_successful=True)
+        intelligence = self.get_first_data_item(result=result)
         self.assertCountEqual(intelligence.keys(), INTELLIGENCE_KEYS)
         self.assertEqual(intelligence.get("entity", {}).get("name"), KNOWN_IP)
         self.assertIn("riskSummary", result.summary, msg=f"No risk summary in the summary: {result.summary}")

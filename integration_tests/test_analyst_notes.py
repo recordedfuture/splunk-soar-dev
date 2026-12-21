@@ -11,7 +11,7 @@ class AnalystNotesTest(SoarIntBaseTest):
         """
         Verify the fetch of analyst notes with a limit
         """
-        result = self.run_successful_action(action="fetch analyst notes", parameters={"limit": NOTES_LIMIT})
+        result = self.run_action(action="fetch analyst notes", parameters={"limit": NOTES_LIMIT}, is_successful=True)
         self.assertEqual(result.summary.get("total_notes"), NOTES_LIMIT)
         self.assertEqual(result.summary.get("message"), f"Fetched {NOTES_LIMIT} analyst note(s)")
 
@@ -21,7 +21,7 @@ class AnalystNotesTest(SoarIntBaseTest):
         Known defect: the app adds the list of notes and then each note again, so the data has one item more than the limit
         For https://recordedfuture.atlassian.net/browse/RFPD-150214
         """
-        result = self.run_successful_action(action="fetch analyst notes", parameters={"limit": NOTES_LIMIT})
+        result = self.run_action(action="fetch analyst notes", parameters={"limit": NOTES_LIMIT}, is_successful=True)
         self.assertEqual(len(result.data), NOTES_LIMIT)
         for note in result.data:
             with self.subTest(msg="Verify each data item is an analyst note"):
@@ -34,5 +34,7 @@ class AnalystNotesTest(SoarIntBaseTest):
         """
         for serialization in ANALYST_NOTE_SERIALIZATIONS:
             with self.subTest(msg=f"Verify fetch analyst notes with serialization {serialization}"):
-                result = self.run_successful_action(action="fetch analyst notes", parameters={"limit": 1, "serialization": serialization})
+                result = self.run_action(
+                    action="fetch analyst notes", parameters={"limit": 1, "serialization": serialization}, is_successful=True
+                )
                 self.assertEqual(result.summary.get("total_notes"), 1)

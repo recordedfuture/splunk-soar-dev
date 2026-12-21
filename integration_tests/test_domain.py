@@ -24,8 +24,8 @@ class DomainTest(SoarIntBaseTest):
         """
         Verify the reputation of a known domain
         """
-        result = self.run_successful_action(action="domain reputation", parameters={"domain": KNOWN_DOMAIN})
-        reputation = self.first_data_item(result=result)
+        result = self.run_action(action="domain reputation", parameters={"domain": KNOWN_DOMAIN}, is_successful=True)
+        reputation = self.get_first_data_item(result=result)
         self.assertCountEqual(reputation.keys(), REPUTATION_KEYS)
         self.assertEqual(reputation.get("name"), KNOWN_DOMAIN)
 
@@ -33,8 +33,8 @@ class DomainTest(SoarIntBaseTest):
         """
         Verify the intelligence of a known domain
         """
-        result = self.run_successful_action(action="domain intelligence", parameters={"domain": KNOWN_DOMAIN})
-        intelligence = self.first_data_item(result=result)
+        result = self.run_action(action="domain intelligence", parameters={"domain": KNOWN_DOMAIN}, is_successful=True)
+        intelligence = self.get_first_data_item(result=result)
         self.assertCountEqual(intelligence.keys(), INTELLIGENCE_KEYS)
         self.assertEqual(intelligence.get("entity", {}).get("name"), KNOWN_DOMAIN)
 
@@ -43,6 +43,6 @@ class DomainTest(SoarIntBaseTest):
         Verify that domain intelligence reports no information for an unknown domain
         """
         domain = f"qa-{generate_random_string(include_lowercase_only=True)}.com"
-        result = self.run_successful_action(action="domain intelligence", parameters={"domain": domain})
+        result = self.run_action(action="domain intelligence", parameters={"domain": domain}, is_successful=True)
         self.assertEqual(result.message, NO_INFORMATION_MESSAGE)
         self.assertEqual(result.data, [])

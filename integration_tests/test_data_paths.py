@@ -67,17 +67,17 @@ class DataPathTest(SoarIntBaseTest):
         Get the happy path parameters of an action
         """
         if action in LIST_ID_ACTIONS:
-            result = self.run_successful_action(action="list search", parameters={"entity_types": "entity", "limit": 1})
-            lists = self.first_data_item(result=result)
+            result = self.run_action(action="list search", parameters={"entity_types": "entity", "limit": 1}, is_successful=True)
+            lists = self.get_first_data_item(result=result)
             self.assertTrue(lists, msg="No list of type entity found")
             list_id = lists[0].get("id")
             if action == "list entities":
                 parameters = {"list_id": list_id, "entity_name": KNOWN_IP, "entity_type": "IpAddress"}
-                self.run_successful_action(action="list add entity", parameters=parameters)
+                self.run_action(action="list add entity", parameters=parameters, is_successful=True)
             return {"list_id": list_id}
         if action in PLAYBOOK_ALERT_ID_ACTIONS:
-            result = self.run_successful_action(action="playbook alerts search", parameters={"category": "malicious_sites"})
-            alerts = self.first_data_item(result=result)
+            result = self.run_action(action="playbook alerts search", parameters={"category": "malicious_sites"}, is_successful=True)
+            alerts = self.get_first_data_item(result=result)
             self.assertTrue(alerts, msg="No malicious sites playbook alert found")
             return {"alert_id": alerts[0].get("playbook_alert_id")}
         self.assertIn(action, ACTION_PARAMETERS, msg=f'No happy path parameters for "{action}"')
@@ -115,7 +115,7 @@ class DataPathTest(SoarIntBaseTest):
         """
         for action in actions:
             with self.subTest(msg=f"Verify declared data paths of {action}"):
-                result = self.run_successful_action(action=action, parameters=self.get_action_parameters(action=action))
+                result = self.run_action(action=action, parameters=self.get_action_parameters(action=action), is_successful=True)
                 self.assertTrue(result.data, msg=f'No data in the action result of "{action}"')
                 problems = self.get_data_path_problems(action=action, result=result)
                 self.assertEqual(problems, [], msg=f'Declared data paths of "{action}" do not match the action result')

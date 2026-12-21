@@ -21,8 +21,8 @@ class UrlTest(SoarIntBaseTest):
         """
         Verify the reputation of a known URL
         """
-        result = self.run_successful_action(action="url reputation", parameters={"url": KNOWN_URL})
-        reputation = self.first_data_item(result=result)
+        result = self.run_action(action="url reputation", parameters={"url": KNOWN_URL}, is_successful=True)
+        reputation = self.get_first_data_item(result=result)
         self.assertCountEqual(reputation.keys(), REPUTATION_KEYS)
         self.assertEqual(reputation.get("name"), KNOWN_URL)
 
@@ -33,15 +33,15 @@ class UrlTest(SoarIntBaseTest):
         For https://recordedfuture.atlassian.net/browse/RFPD-150227
         """
         url = f"{KNOWN_URL}?b=c&d=e"
-        result = self.run_successful_action(action="url reputation", parameters={"url": url})
-        reputation = self.first_data_item(result=result)
+        result = self.run_action(action="url reputation", parameters={"url": url}, is_successful=True)
+        reputation = self.get_first_data_item(result=result)
         self.assertEqual(reputation.get("name"), url)
 
     def test_url_intelligence(self):
         """
         Verify the intelligence of a known URL
         """
-        result = self.run_successful_action(action="url intelligence", parameters={"url": KNOWN_URL})
-        intelligence = self.first_data_item(result=result)
+        result = self.run_action(action="url intelligence", parameters={"url": KNOWN_URL}, is_successful=True)
+        intelligence = self.get_first_data_item(result=result)
         self.assertCountEqual(intelligence.keys(), INTELLIGENCE_KEYS)
         self.assertEqual(intelligence.get("entity", {}).get("name"), KNOWN_URL)

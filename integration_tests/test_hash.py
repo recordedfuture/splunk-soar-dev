@@ -26,8 +26,8 @@ class HashTest(SoarIntBaseTest):
         """
         Verify the reputation of a known hash
         """
-        result = self.run_successful_action(action="file reputation", parameters={"hash": KNOWN_HASH})
-        reputation = self.first_data_item(result=result)
+        result = self.run_action(action="file reputation", parameters={"hash": KNOWN_HASH}, is_successful=True)
+        reputation = self.get_first_data_item(result=result)
         self.assertCountEqual(reputation.keys(), REPUTATION_KEYS)
         self.assertEqual(reputation.get("name"), KNOWN_HASH)
 
@@ -35,8 +35,8 @@ class HashTest(SoarIntBaseTest):
         """
         Verify that file reputation reports no information for an unknown hash
         """
-        result = self.run_successful_action(action="file reputation", parameters={"hash": UNKNOWN_HASH})
-        reputation = self.first_data_item(result=result)
+        result = self.run_action(action="file reputation", parameters={"hash": UNKNOWN_HASH}, is_successful=True)
+        reputation = self.get_first_data_item(result=result)
         self.assertEqual(reputation.get("riskscore"), 0)
         self.assertEqual(result.summary.get("riskscore"), "No information available.")
 
@@ -46,15 +46,15 @@ class HashTest(SoarIntBaseTest):
         Known defect: the gateway returns an empty name for a hash that Recorded Future cannot resolve, so the result does not show the hash
         For https://recordedfuture.atlassian.net/browse/RFPD-150235
         """
-        result = self.run_successful_action(action="file reputation", parameters={"hash": UNKNOWN_HASH})
-        reputation = self.first_data_item(result=result)
+        result = self.run_action(action="file reputation", parameters={"hash": UNKNOWN_HASH}, is_successful=True)
+        reputation = self.get_first_data_item(result=result)
         self.assertEqual(reputation.get("name"), UNKNOWN_HASH)
 
     def test_file_intelligence(self):
         """
         Verify the intelligence of a known hash
         """
-        result = self.run_successful_action(action="file intelligence", parameters={"hash": KNOWN_HASH})
-        intelligence = self.first_data_item(result=result)
+        result = self.run_action(action="file intelligence", parameters={"hash": KNOWN_HASH}, is_successful=True)
+        intelligence = self.get_first_data_item(result=result)
         self.assertCountEqual(intelligence.keys(), INTELLIGENCE_KEYS)
         self.assertEqual(intelligence.get("entity", {}).get("name"), KNOWN_HASH)

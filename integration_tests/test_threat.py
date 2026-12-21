@@ -26,8 +26,8 @@ class ThreatAssessmentTest(SoarIntBaseTest):
         """
         Verify the threat assessment of an IP address
         """
-        result = self.run_successful_action(action="threat assessment", parameters={"threat_context": "c2", "ip": KNOWN_IP})
-        assessment = self.first_data_item(result=result)
+        result = self.run_action(action="threat assessment", parameters={"threat_context": "c2", "ip": KNOWN_IP}, is_successful=True)
+        assessment = self.get_first_data_item(result=result)
         self.assertCountEqual(assessment.keys(), THREAT_ASSESSMENT_KEYS)
         self.assertEqual(assessment.get("context"), "c2")
         self.assertIn("assessment", result.summary, msg=f"No assessment in the summary: {result.summary}")
@@ -37,8 +37,8 @@ class ThreatAssessmentTest(SoarIntBaseTest):
         Verify the threat assessment of two IP addresses and a domain
         """
         parameters = {"threat_context": "c2", "ip": f"{KNOWN_IP},{SECOND_IP}", "domain": KNOWN_DOMAIN}
-        result = self.run_successful_action(action="threat assessment", parameters=parameters)
-        assessment = self.first_data_item(result=result)
+        result = self.run_action(action="threat assessment", parameters=parameters, is_successful=True)
+        assessment = self.get_first_data_item(result=result)
         names = [entity.get("name") for entity in assessment.get("entities", [])]
         self.assertCountEqual(names, [KNOWN_IP, SECOND_IP, KNOWN_DOMAIN])
 
@@ -48,16 +48,18 @@ class ThreatAssessmentTest(SoarIntBaseTest):
         """
         for context in THREAT_ASSESSMENT_CONTEXTS:
             with self.subTest(msg=f"Verify threat assessment with context {context}"):
-                result = self.run_successful_action(action="threat assessment", parameters={"threat_context": context, "ip": KNOWN_IP})
-                assessment = self.first_data_item(result=result)
+                result = self.run_action(
+                    action="threat assessment", parameters={"threat_context": context, "ip": KNOWN_IP}, is_successful=True
+                )
+                assessment = self.get_first_data_item(result=result)
                 self.assertEqual(assessment.get("context"), context)
 
     def test_threat_assessment_without_entities(self):
         """
         Verify the threat assessment without entities
         """
-        result = self.run_successful_action(action="threat assessment", parameters={"threat_context": "c2"})
-        assessment = self.first_data_item(result=result)
+        result = self.run_action(action="threat assessment", parameters={"threat_context": "c2"}, is_successful=True)
+        assessment = self.get_first_data_item(result=result)
         self.assertEqual(assessment.get("entities"), [])
         self.assertEqual(result.summary.get("assessment"), "No information available")
 
@@ -65,7 +67,7 @@ class ThreatAssessmentTest(SoarIntBaseTest):
         """
         Verify the threat assessment contexts
         """
-        result = self.run_successful_action(action="list contexts")
+        result = self.run_action(action="list contexts", is_successful=True)
         self.assertTrue(result.data, msg=f"No contexts returned: {result.message}")
         for context in result.data:
             with self.subTest(msg=f"Verify keys of context {context.get('context')}"):
@@ -82,8 +84,10 @@ class ThreatActorTest(SoarIntBaseTest):
         """
         Verify the intelligence of a known threat actor
         """
-        result = self.run_successful_action(action="threat actor intelligence", parameters={"threat_actor": KNOWN_THREAT_ACTOR, "links": False})
-        actor = self.first_data_item(result=result)
+        result = self.run_action(
+            action="threat actor intelligence", parameters={"threat_actor": KNOWN_THREAT_ACTOR, "links": False}, is_successful=True
+        )
+        actor = self.get_first_data_item(result=result)
         self.assertCountEqual(actor.keys(), THREAT_ACTOR_KEYS)
         self.assertEqual(actor.get("name"), KNOWN_THREAT_ACTOR)
 
@@ -91,15 +95,17 @@ class ThreatActorTest(SoarIntBaseTest):
         """
         Verify that threat actor intelligence fails for an unknown threat actor
         """
-        self.run_failing_action(
-            action="threat actor intelligence", parameters={"threat_actor": f"qa-{generate_random_string()}", "links": False}
+        self.run_action(
+            action="threat actor intelligence",
+            parameters={"threat_actor": f"qa-{generate_random_string()}", "links": False},
+            is_successful=False,
         )
 
     def test_threat_map(self):
         """
         Verify the threat map
         """
-        result = self.run_successful_action(action="threat map")
-        threat_map = self.first_data_item(result=result)
+        result = self.run_action(action="threat map", is_successful=True)
+        threat_map = self.get_first_data_item(result=result)
         self.assertCountEqual(threat_map.keys(), ["threatActor"])
         self.assertTrue(threat_map.get("threatActor"), msg="The threat map has no threat actors")

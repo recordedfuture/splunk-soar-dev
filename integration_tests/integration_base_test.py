@@ -46,9 +46,16 @@ class SoarIntBaseTest(unittest.TestCase):
         artifact_id = next((artifact_ids[value] for value in parameters.values() if isinstance(value, str) and value in artifact_ids), None)
         return {"context": {"artifact_id": artifact_id}} if artifact_id else {}
 
-    def run_action(self, action, parameters=None, asset=None) -> ActionResult:
+    def run_action(self, action, parameters=None, asset=None, is_successful=True) -> ActionResult:
         """
-        Run an app action, on the artifact with a parameter value if there is one, and return its action result
+        Run an app action as a user runs it in the UI, verify its status and return its action result
+
+        :param action: name of the app action, for example "ip reputation"
+        :param parameters: action parameters. If a parameter value is an artifact value of the test container,
+            the action runs on that artifact. Default: no parameters
+        :param asset: asset to run the action on. Default: the asset that the test run shares
+        :param is_successful: True to verify that the action status is "success", False to verify that it is "failed"
+        :return: the one action result of the action run
         """
         parameters = parameters or {}
         results = run_action(
@@ -58,25 +65,16 @@ class SoarIntBaseTest(unittest.TestCase):
             asset=asset or self.asset,
         )
         self.assertEqual(len(results), 1, msg=f'Expected one action result for "{action}", got: {results}')
-        return results[0]
-
-    def run_successful_action(self, action, parameters=None, asset=None) -> ActionResult:
-        """
-        Run an app action and verify that it succeeds
-        """
-        result = self.run_action(action=action, parameters=parameters, asset=asset)
-        self.assertEqual(result.status, "success", msg=f'"{action}" with {parameters} failed: {result.message}')
+        result = results[0]
+        expected_status = "success" if is_successful else "failed"
+        self.assertEqual(
+            result.status,
+            expected_status,
+            msg=f'"{action}" with {parameters} has status "{result.status}", not "{expected_status}": {result.message}',
+        )
         return result
 
-    def run_failing_action(self, action, parameters=None, asset=None) -> ActionResult:
-        """
-        Run an app action and verify that it fails
-        """
-        result = self.run_action(action=action, parameters=parameters, asset=asset)
-        self.assertEqual(result.status, "failed", msg=f'"{action}" with {parameters} did not fail: {result.message}')
-        return result
-
-    def first_data_item(self, result):
+    def get_first_data_item(self, result):
         """
         Get the first data item of an action result
         """

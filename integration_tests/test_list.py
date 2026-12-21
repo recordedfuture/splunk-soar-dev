@@ -25,8 +25,8 @@ class ListTest(SoarIntBaseTest):
         """
         Get the id of an existing list of type entity
         """
-        result = self.run_successful_action(action="list search", parameters={"entity_types": "entity", "limit": 1})
-        lists = self.first_data_item(result=result)
+        result = self.run_action(action="list search", parameters={"entity_types": "entity", "limit": 1}, is_successful=True)
+        lists = self.get_first_data_item(result=result)
         self.assertTrue(lists, msg="No list of type entity found, enable test_list_create to create one")
         return lists[0].get("id")
 
@@ -35,7 +35,7 @@ class ListTest(SoarIntBaseTest):
         Add the known IP address to a list
         """
         parameters = {"list_id": list_id, "entity_name": KNOWN_IP, "entity_type": "IpAddress"}
-        return self.run_successful_action(action="list add entity", parameters=parameters)
+        return self.run_action(action="list add entity", parameters=parameters, is_successful=True)
 
     @unittest.skip(LIST_CREATION_DISABLED)
     def test_list_create(self):
@@ -43,8 +43,8 @@ class ListTest(SoarIntBaseTest):
         Verify the creation of a list
         """
         parameters = {"list_name": f"QA list {generate_random_string()}", "entity_types": "entity"}
-        result = self.run_successful_action(action="create list", parameters=parameters)
-        created_list = self.first_data_item(result=result)
+        result = self.run_action(action="create list", parameters=parameters, is_successful=True)
+        created_list = self.get_first_data_item(result=result)
         self.assertCountEqual(created_list.keys(), LIST_KEYS)
         self.assertEqual(created_list.get("name"), parameters["list_name"])
 
@@ -52,8 +52,8 @@ class ListTest(SoarIntBaseTest):
         """
         Verify the list search without filters
         """
-        result = self.run_successful_action(action="list search")
-        lists = self.first_data_item(result=result)
+        result = self.run_action(action="list search", is_successful=True)
+        lists = self.get_first_data_item(result=result)
         self.assertTrue(lists, msg="No lists found")
         self.assertCountEqual(lists[0].keys(), LIST_SEARCH_KEYS)
 
@@ -62,15 +62,15 @@ class ListTest(SoarIntBaseTest):
         Verify the list search by list id
         """
         list_id = self.get_entity_list_id()
-        result = self.run_successful_action(action="list search", parameters={"list_id": list_id})
-        found_list = self.first_data_item(result=result)
+        result = self.run_action(action="list search", parameters={"list_id": list_id}, is_successful=True)
+        found_list = self.get_first_data_item(result=result)
         self.assertEqual(found_list.get("id"), list_id)
 
     def test_list_search_with_list_id_and_list_name(self):
         """
         Verify that the list search rejects a list id together with a list name
         """
-        result = self.run_failing_action(action="list search", parameters={"list_id": "report:qa", "list_name": "QA list"})
+        result = self.run_action(action="list search", parameters={"list_id": "report:qa", "list_name": "QA list"}, is_successful=False)
         self.assertIn("'list_id' cannot be combined with 'list_name' or 'entity_types'", result.message)
 
     @unittest.skip(LIST_CREATION_DISABLED)
@@ -81,9 +81,9 @@ class ListTest(SoarIntBaseTest):
         For https://recordedfuture.atlassian.net/browse/RFPD-150226
         """
         list_name = f"QA list A&B {generate_random_string()}"
-        self.run_successful_action(action="create list", parameters={"list_name": list_name, "entity_types": "entity"})
-        result = self.run_successful_action(action="list search", parameters={"list_name": list_name})
-        lists = self.first_data_item(result=result)
+        self.run_action(action="create list", parameters={"list_name": list_name, "entity_types": "entity"}, is_successful=True)
+        result = self.run_action(action="list search", parameters={"list_name": list_name}, is_successful=True)
+        lists = self.get_first_data_item(result=result)
         self.assertIn(list_name, [found_list.get("name") for found_list in lists])
 
     def test_list_details(self):
@@ -91,8 +91,8 @@ class ListTest(SoarIntBaseTest):
         Verify the deprecated list details action
         """
         list_id = self.get_entity_list_id()
-        result = self.run_successful_action(action="list details", parameters={"list_id": list_id})
-        details = self.first_data_item(result=result)
+        result = self.run_action(action="list details", parameters={"list_id": list_id}, is_successful=True)
+        details = self.get_first_data_item(result=result)
         self.assertCountEqual(details.keys(), LIST_SEARCH_KEYS)
         self.assertEqual(details.get("id"), list_id)
 
@@ -100,14 +100,14 @@ class ListTest(SoarIntBaseTest):
         """
         Verify that the list details fail for an unknown list
         """
-        self.run_failing_action(action="list details", parameters={"list_id": f"qa-{generate_random_string()}"})
+        self.run_action(action="list details", parameters={"list_id": f"qa-{generate_random_string()}"}, is_successful=False)
 
     def test_list_status(self):
         """
         Verify the list status
         """
-        result = self.run_successful_action(action="list status", parameters={"list_id": self.get_entity_list_id()})
-        status = self.first_data_item(result=result)
+        result = self.run_action(action="list status", parameters={"list_id": self.get_entity_list_id()}, is_successful=True)
+        status = self.get_first_data_item(result=result)
         self.assertCountEqual(status.keys(), ["size", "status"])
 
     def test_list_add_entity(self):
@@ -115,7 +115,7 @@ class ListTest(SoarIntBaseTest):
         Verify adding an entity to a list
         """
         result = self.add_known_ip(list_id=self.get_entity_list_id())
-        self.assertCountEqual(self.first_data_item(result=result).keys(), ["result"])
+        self.assertCountEqual(self.get_first_data_item(result=result).keys(), ["result"])
 
     def test_list_entities(self):
         """
@@ -123,8 +123,8 @@ class ListTest(SoarIntBaseTest):
         """
         list_id = self.get_entity_list_id()
         self.add_known_ip(list_id=list_id)
-        result = self.run_successful_action(action="list entities", parameters={"list_id": list_id})
-        entities = self.first_data_item(result=result)
+        result = self.run_action(action="list entities", parameters={"list_id": list_id}, is_successful=True)
+        entities = self.get_first_data_item(result=result)
         self.assertTrue(entities, msg=f"No entities in list {list_id}")
         self.assertCountEqual(entities[0].keys(), ["added", "entity", "status", "context"])
         self.assertIn(KNOWN_IP, [entity.get("entity", {}).get("name") for entity in entities])
@@ -136,5 +136,5 @@ class ListTest(SoarIntBaseTest):
         list_id = self.get_entity_list_id()
         self.add_known_ip(list_id=list_id)
         parameters = {"list_id": list_id, "entity_name": KNOWN_IP, "entity_type": "IpAddress"}
-        result = self.run_successful_action(action="list remove entity", parameters=parameters)
-        self.assertCountEqual(self.first_data_item(result=result).keys(), ["result"])
+        result = self.run_action(action="list remove entity", parameters=parameters, is_successful=True)
+        self.assertCountEqual(self.get_first_data_item(result=result).keys(), ["result"])

@@ -14,21 +14,21 @@ class AppTest(SoarIntBaseTest):
         """
         Verify the test connectivity of the asset
         """
-        self.run_successful_action(action="test connectivity")
+        self.run_action(action="test connectivity", is_successful=True)
 
     def test_test_connectivity_wrong_token(self):
         """
         Verify that the test connectivity fails for an asset with a wrong API token
         """
         asset = create_asset(api_token="0" * 32)
-        self.run_failing_action(action="test connectivity", asset=asset)
+        self.run_action(action="test connectivity", asset=asset, is_successful=False)
 
     def test_on_poll(self):
         """
         Verify that on poll without polling settings succeeds and ingests nothing
         """
         container_count = get_asset_container_count(asset_id=self.asset.id)
-        self.run_successful_action(action="on poll", parameters={"container_count": 1})
+        self.run_action(action="on poll", parameters={"container_count": 1}, is_successful=True)
         self.assertEqual(get_asset_container_count(asset_id=self.asset.id), container_count)
 
     def test_on_poll_playbook_alerts(self):
@@ -36,7 +36,7 @@ class AppTest(SoarIntBaseTest):
         Verify that on poll ingests a malicious sites playbook alert with its screenshot files
         """
         asset = create_asset(configuration=ON_POLL_PLAYBOOK_ALERTS_CONFIGURATION)
-        self.run_successful_action(action="on poll", parameters={"container_count": 1}, asset=asset)
+        self.run_action(action="on poll", parameters={"container_count": 1}, asset=asset, is_successful=True)
         containers = get_asset_containers(asset_id=asset.id)
         self.assertEqual(len(containers), 1, msg=f"Expected one ingested container for asset {asset.name}, got: {containers}")
         self.assertIn("Malicious Sites", containers[0].get("name"))

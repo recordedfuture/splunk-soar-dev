@@ -8,8 +8,8 @@ class IdentityTest(SoarIntBaseTest):
         """
         Search leaked credentials and return the detections
         """
-        result = self.run_successful_action(action="identity leaked credentials search", parameters=parameters)
-        response = self.first_data_item(result=result)
+        result = self.run_action(action="identity leaked credentials search", parameters=parameters, is_successful=True)
+        response = self.get_first_data_item(result=result)
         self.assertIn("detections", response, msg=f"No detections key in the response: {response.keys()}")
         return response["detections"]
 
@@ -32,11 +32,11 @@ class IdentityTest(SoarIntBaseTest):
         """
         Verify that the leaked credentials search fails for a domain list without domains
         """
-        self.run_failing_action(action="identity leaked credentials search", parameters={"domains": ","})
+        self.run_action(action="identity leaked credentials search", parameters={"domains": ","}, is_successful=False)
 
     def test_identity_leaked_credentials_invalid_date(self):
         """
         Verify that the leaked credentials search fails for an invalid date
         """
         parameters = {"domains": LEAKED_CREDENTIALS_DOMAIN, "created_after": "not-a-date"}
-        self.run_failing_action(action="identity leaked credentials search", parameters=parameters)
+        self.run_action(action="identity leaked credentials search", parameters=parameters, is_successful=False)

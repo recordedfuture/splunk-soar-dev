@@ -26,8 +26,8 @@ class AlertTest(SoarIntBaseTest):
         """
         Verify the alert rule search without a search text
         """
-        result = self.run_successful_action(action="alert rule search", parameters={"rule_search": ""})
-        rule = self.first_data_item(result=result)
+        result = self.run_action(action="alert rule search", parameters={"rule_search": ""}, is_successful=True)
+        rule = self.get_first_data_item(result=result)
         self.assertCountEqual(rule.keys(), ["id", "name"])
         self.assertGreater(result.summary.get("rules_returned", 0), 0)
 
@@ -35,7 +35,9 @@ class AlertTest(SoarIntBaseTest):
         """
         Verify the alert rule search with a search text that matches no rule
         """
-        result = self.run_successful_action(action="alert rule search", parameters={"rule_search": f"qa-{generate_random_string()}"})
+        result = self.run_action(
+            action="alert rule search", parameters={"rule_search": f"qa-{generate_random_string()}"}, is_successful=True
+        )
         self.assertEqual(result.data, [])
         self.assertEqual(result.summary.get("rules_returned"), 0)
         self.assertEqual(result.summary.get("total_number_of_rules"), 0)
@@ -44,8 +46,8 @@ class AlertTest(SoarIntBaseTest):
         """
         Verify the lookup of a known alert
         """
-        result = self.run_successful_action(action="alert lookup", parameters={"alert_id": KNOWN_ALERT_ID})
-        alert = self.first_data_item(result=result)
+        result = self.run_action(action="alert lookup", parameters={"alert_id": KNOWN_ALERT_ID}, is_successful=True)
+        alert = self.get_first_data_item(result=result)
         self.assertCountEqual(alert.keys(), ALERT_KEYS)
         self.assertEqual(alert.get("id"), KNOWN_ALERT_ID)
 
@@ -53,16 +55,16 @@ class AlertTest(SoarIntBaseTest):
         """
         Verify that the alert lookup fails for an unknown alert
         """
-        self.run_failing_action(action="alert lookup", parameters={"alert_id": f"qa-{generate_random_string()}"})
+        self.run_action(action="alert lookup", parameters={"alert_id": f"qa-{generate_random_string()}"}, is_successful=False)
 
     def test_alert_search(self):
         """
         Verify the alert search for a known rule in a fixed timeframe
         """
-        result = self.run_successful_action(
-            action="alert search", parameters={"rule_id": KNOWN_ALERT_RULE_ID, "timeframe": KNOWN_ALERT_TIMEFRAME}
+        result = self.run_action(
+            action="alert search", parameters={"rule_id": KNOWN_ALERT_RULE_ID, "timeframe": KNOWN_ALERT_TIMEFRAME}, is_successful=True
         )
-        search_result = self.first_data_item(result=result)
+        search_result = self.get_first_data_item(result=result)
         self.assertCountEqual(search_result.keys(), ["rule", "alerts"])
         self.assertEqual(search_result.get("rule", {}).get("id"), KNOWN_ALERT_RULE_ID)
         self.assertTrue(search_result.get("alerts"), msg=f"No alerts for rule {KNOWN_ALERT_RULE_ID} in {KNOWN_ALERT_TIMEFRAME}")
@@ -73,7 +75,7 @@ class AlertTest(SoarIntBaseTest):
         Verify that the alert search returns no alerts for an unknown rule
         """
         rule_id = f"qa-{generate_random_string()}"
-        result = self.run_successful_action(action="alert search", parameters={"rule_id": rule_id, "timeframe": "-24h to now"})
+        result = self.run_action(action="alert search", parameters={"rule_id": rule_id, "timeframe": "-24h to now"}, is_successful=True)
         self.assertEqual(result.data, [])
         self.assertEqual(result.summary.get("total_number_of_alerts"), 0)
         self.assertIn(rule_id, result.message)
@@ -84,8 +86,8 @@ class AlertTest(SoarIntBaseTest):
         """
         note = f"Test note {generate_random_string()}"
         parameters = {"alert_id": KNOWN_ALERT_ID, "alert_status": "New", "alert_note": note}
-        result = self.run_successful_action(action="alert update", parameters=parameters)
-        update = self.first_data_item(result=result)
+        result = self.run_action(action="alert update", parameters=parameters, is_successful=True)
+        update = self.get_first_data_item(result=result)
         self.assertCountEqual(update.keys(), ALERT_UPDATE_KEYS)
         note_text = update.get("note", {}).get("text", "")
         self.assertTrue(note_text.endswith(f"Splunk (SOAR): {note}"), msg=f'The alert note does not end with "{note}": {note_text}')
@@ -97,4 +99,4 @@ class AlertTest(SoarIntBaseTest):
         """
         note = f"Test note {generate_random_string()}"
         parameters = {"alert_id": f"qa-{generate_random_string()}", "alert_status": "New", "alert_note": note}
-        self.run_failing_action(action="alert update", parameters=parameters)
+        self.run_action(action="alert update", parameters=parameters, is_successful=False)
