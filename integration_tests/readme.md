@@ -66,7 +66,7 @@ python -m unittest integration_tests.test_ip.IpTest
 python -m unittest integration_tests.test_ip.IpTest.test_ip_reputation
 ```
 
-A full run takes about 11 minutes (75 tests).
+A full run takes about 11 minutes (74 tests).
 
 ## What the tests change
 
@@ -75,11 +75,12 @@ On the SOAR instance:
 - Each test run creates one asset `QA asset <random>` that all tests share. SOAR shows the name in lowercase. The tests for a wrong token and for on poll create more assets. The tests do not delete assets.
 - Each test run creates one container (event) `QA Event: <run id>` with the tag `qa-it`. All tests of the run use this container for their actions. The container has one artifact for each test entity in `TEST_ARTIFACTS` of `integration_tests/constants.py`. The artifacts do not start playbooks (`run_automation` is off). The on poll test ingests one malicious sites playbook alert into its own container. The tests do not delete containers.
 
-
 ## Rules for the integration tests
 
-- Each action in `splunk-soar/recordedfuture.json` must have a test method `test_<action identifier>` (with `-` changed to `_`). Test method names must be unique in all test files. `test_action_inclusion.py` checks this.
+- Each action in `splunk-soar/recordedfuture.json` must have at least one test.
+- Put the tests of one functionality in one file, for example `test_links.py` or `test_detection_rules.py`.
 - Use the helpers in `integration_tests/utils.py` and the base class `SoarIntBaseTest` in `integration_tests/integration_base_test.py`. Put shared test data in `integration_tests/constants.py`.
+- Run each action with `self.run_action`. Always pass `is_successful=True` or `is_successful=False`. The method verifies the action status and returns the action result.
 - Take the IOCs (IP address, domain, hash, URL, vulnerability) from the `pi-testing-framework` samples (`IOC_SAMPLES` in `integration_tests/constants.py`). Do not use other public values.
 - The tests run actions as a user does in the UI. If a parameter value is an artifact value of the test container, the action runs on that artifact (`context.artifact_id`). Other values, for example random or unknown values, run without an artifact, as values that a user types in.
 - A test for a known app defect keeps the correct expected result and has the decorator `@unittest.expectedFailure`. Its docstring starts with `Known defect:`. The next docstring line links the Jira ticket: `For https://recordedfuture.atlassian.net/browse/<ticket key>`. When the app is fixed, unittest reports an unexpected success and the run fails. Then remove the decorator.
