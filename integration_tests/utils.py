@@ -1,6 +1,8 @@
+import inspect
 import json
-import time
 from functools import lru_cache
+from time import sleep
+from time import time
 from typing import NamedTuple
 
 from recordedfuture.integrations.pi_testing_framework.exceptions import TestException
@@ -193,18 +195,75 @@ def get_vault_document(vault_document_id) -> dict:
     return do_soar_request(path=f"/vault_document/{vault_document_id}")
 
 
+def wait_for_result(
+    func,
+    fargs=(),
+    fkwargs=None,
+    name=None,
+    poll_interval=0.5,
+    expected_result=True,
+    bypass_exceptions=(AttributeError,),
+    timeout=30,
+):
+    """
+    Call func until bool(result) is expected_result or the timeout ends, and return the last result.
+    The logic is the same as wait_for_result in recfut/app-splunk integration_tests/utils.py
+    """
+    if name is None:
+        name = func.__name__
+    if not fkwargs:
+        fkwargs = {}
+    sleeping_time = 0
+    if not isinstance(expected_result, bool):
+        raise TestException(f"Expected result should be of boolean type, instead it is {expected_result}")
+    result = None
+    waiting_time = time()
+    period = poll_interval / 2
+    time_to_stop = time() + (timeout if timeout > period else period)
+    try:
+        caller_name = inspect.stack()[1].function
+    except RuntimeError:
+        caller_name = inspect.stack()[1].function
+    while waiting_time < time_to_stop:
+        try:
+            result = func(*fargs, **fkwargs)
+            if bool(result) is expected_result:
+                logger.debug(f'[{caller_name}] Condition "{name}" succeed with result "{bool(result)}" in {sleeping_time} sec')
+                return result
+
+        except bypass_exceptions as err:
+            logger.debug(f'[{caller_name}] Overriding bypassed "{err.__class__.__name__}" exception in WAIT')
+        logger.debug(
+            f'Waiting {sleeping_time} sec for condition "{name}" to result "{expected_result}",'
+            f' current is "{bool(result) is expected_result}"'
+        )
+
+        sleeping_time += poll_interval
+        waiting_time += poll_interval
+        sleep(poll_interval)
+
+    logger.debug(f'[{caller_name}] Failed waiting for condition "{name}" to result "{expected_result}" in {sleeping_time} sec')
+    return result
+
+
 def wait_for_action_run(action_run_id, timeout=ACTION_TIMEOUT_SECONDS) -> dict:
     """
     Wait until an action run ends and return it
     """
-    deadline = time.monotonic() + timeout
-    while True:
+
+    def _get_ended_action_run():
         action_run = do_soar_request(path=f"/action_run/{action_run_id}")
-        if action_run.get("status") not in ACTION_RUN_ACTIVE_STATUSES:
-            return action_run
-        if time.monotonic() > deadline:
-            raise TestException(f"Action run {action_run_id} did not end in {timeout} seconds: {action_run}")
-        time.sleep(ACTION_POLL_INTERVAL_SECONDS)
+        return action_run if action_run.get("status") not in ACTION_RUN_ACTIVE_STATUSES else None
+
+    action_run = wait_for_result(
+        func=_get_ended_action_run,
+        name=f"*** Waiting for action run {action_run_id} to end",
+        poll_interval=ACTION_POLL_INTERVAL_SECONDS,
+        timeout=timeout,
+    )
+    if not action_run:
+        raise TestException(f"Action run {action_run_id} did not end in {timeout} seconds")
+    return action_run
 
 
 def run_action(action, parameters, container_id, asset, timeout=ACTION_TIMEOUT_SECONDS) -> list:
