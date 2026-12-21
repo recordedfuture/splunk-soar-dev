@@ -49,7 +49,10 @@ def do_soar_request(path, method="GET", payload=None, params=None, expected_stat
     """
     Send a request to the Splunk SOAR REST API
     """
-    headers = {"ph-auth-token": PTOK, "Content-Type": "application/json"}
+    headers = {
+        "ph-auth-token": PTOK,
+        "Content-Type": "application/json"
+    }
     return do_request(
         path=f"{BASEURL}{path}",
         method=method,
