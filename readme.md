@@ -132,7 +132,7 @@ python -m unittest integration_tests.test_ip.IpTest
 python -m unittest integration_tests.test_ip.IpTest.test_ip_reputation
 ```
 
-A full run takes about 11 minutes (73 tests).
+A full run takes about 11 minutes (75 tests).
 
 #### What the tests change
 

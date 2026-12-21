@@ -1,3 +1,5 @@
+import unittest
+
 from integration_tests.constants import KNOWN_HASH
 from integration_tests.constants import REPUTATION_KEYS
 from integration_tests.integration_base_test import SoarIntBaseTest
@@ -37,6 +39,16 @@ class FileTest(SoarIntBaseTest):
         reputation = self.first_data_item(result=result)
         self.assertEqual(reputation.get("riskscore"), 0)
         self.assertEqual(result.summary.get("riskscore"), "No information available.")
+
+    @unittest.expectedFailure
+    def test_file_reputation_unknown_hash_name(self):
+        """
+        Known defect: the gateway returns an empty name for a hash that Recorded Future cannot resolve, so the result does not show the hash
+        For https://recordedfuture.atlassian.net/browse/RFPD-150235
+        """
+        result = self.run_successful_action(action="file reputation", parameters={"hash": UNKNOWN_HASH})
+        reputation = self.first_data_item(result=result)
+        self.assertEqual(reputation.get("name"), UNKNOWN_HASH)
 
     def test_file_intelligence(self):
         """
