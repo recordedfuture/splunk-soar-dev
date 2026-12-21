@@ -75,13 +75,6 @@ On the SOAR instance:
 - Each test run creates one asset `QA asset <random>` that all tests share. SOAR shows the name in lowercase. The tests for a wrong token and for on poll create more assets. The tests do not delete assets.
 - Each test run creates one container (event) `QA Event: <run id>` with the tag `qa-it`. All tests of the run use this container for their actions. The container has one artifact for each test entity in `TEST_ARTIFACTS` of `integration_tests/constants.py`. The artifacts do not start playbooks (`run_automation` is off). The on poll test ingests one malicious sites playbook alert into its own container. The tests do not delete containers.
 
-In the Recorded Future account of `RF_TOKEN`:
-
-- `alert update` sets alert `BawkRxK` to `New` and adds the note `Test note <random>`.
-- `playbook alert update` sets the priority of the first playbook alert to `High` and adds a log message.
-- The list tests add and remove the first sample IP address of `pi-testing-framework` (`KNOWN_IP`) in the first list of type `entity`.
-- `collective insights submit` sends the sample IP address of `pi-testing-framework` once per run.
-- The list creation tests are skipped, because the app has no action to delete lists.
 
 ## Rules for the integration tests
 
@@ -90,5 +83,5 @@ In the Recorded Future account of `RF_TOKEN`:
 - Take the IOCs (IP address, domain, hash, URL, vulnerability) from the `pi-testing-framework` samples (`IOC_SAMPLES` in `integration_tests/constants.py`). Do not use other public values.
 - The tests run actions as a user does in the UI. If a parameter value is an artifact value of the test container, the action runs on that artifact (`context.artifact_id`). Other values, for example random or unknown values, run without an artifact, as values that a user types in.
 - A test for a known app defect keeps the correct expected result and has the decorator `@unittest.expectedFailure`. Its docstring starts with `Known defect:`. The next docstring line links the Jira ticket: `For https://recordedfuture.atlassian.net/browse/<ticket key>`. When the app is fixed, unittest reports an unexpected success and the run fails. Then remove the decorator.
-- `@unittest.expectedFailure` also hides errors (for example a network error), and it stops a test at the first failing `subTest`.
+- `@unittest.expectedFailure` also hides errors (for example a network error).
 - `test_data_paths.py` checks that the data paths declared in `recordedfuture.json` match the real action results. Actions that do not match today are in `KNOWN_MISMATCH_ACTIONS`. When you fix an action, move it out of that list.
