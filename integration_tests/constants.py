@@ -71,6 +71,7 @@ PLAYBOOK_ALERT_CATEGORIES = [
     "dark_web",
     "socmed_impersonation",
 ]
+PLAYBOOK_ALERT_PRIORITIES = ["High", "Moderate", "Informational"]
 THREAT_ASSESSMENT_CONTEXTS = ["c2", "malware", "phishing"]
 LINKS_SEARCH_TIMEFRAMES = ["-90d", "-30d", "-7d"]
 # Sample IP address with links of each source type, no sample IP address has both

@@ -1,6 +1,7 @@
 from recordedfuture.integrations.pi_testing_framework.utils.helpers import generate_random_string
 
 from integration_tests.constants import PLAYBOOK_ALERT_CATEGORIES
+from integration_tests.constants import PLAYBOOK_ALERT_PRIORITIES
 from integration_tests.integration_base_test import SoarIntBaseTest
 
 SEARCH_KEYS = [
@@ -45,6 +46,13 @@ class PlaybookAlertTest(SoarIntBaseTest):
         alerts = self.get_first_data_item(result=result)
         self.assertTrue(alerts, msg=f"No playbook alerts found for {parameters}")
         return alerts
+
+    def get_playbook_alert_priority(self, alert_id) -> str:
+        """
+        Get the priority of a playbook alert from its details
+        """
+        result = self.run_action(action="playbook alert details", parameters={"alert_id": alert_id}, is_successful=True)
+        return self.get_first_data_item(result=result).get("panel_status", {}).get("priority")
 
     def test_playbook_alerts_search(self):
         """
@@ -124,10 +132,10 @@ class PlaybookAlertTest(SoarIntBaseTest):
         Verify the update of the priority and the log of a playbook alert
         """
         alert_id = self.search_playbook_alerts(parameters={})[0].get("playbook_alert_id")
-        parameters = {"alert_id": alert_id, "priority": "High", "log_message": f"Test PBA note {generate_random_string()}"}
+        current_priority = self.get_playbook_alert_priority(alert_id=alert_id)
+        priority = next(priority for priority in PLAYBOOK_ALERT_PRIORITIES if priority != current_priority)
+        parameters = {"alert_id": alert_id, "priority": priority, "log_message": f"Test PBA note {generate_random_string()}"}
         result = self.run_action(action="playbook alert update", parameters=parameters, is_successful=True)
         update = self.get_first_data_item(result=result)
         self.assertCountEqual(update.keys(), ["status"])
-        result = self.run_action(action="playbook alert details", parameters={"alert_id": alert_id}, is_successful=True)
-        details = self.get_first_data_item(result=result)
-        self.assertEqual(details.get("panel_status", {}).get("priority"), "High")
+        self.assertEqual(self.get_playbook_alert_priority(alert_id=alert_id), priority, msg=f"Priority of {alert_id} is not {priority}")
