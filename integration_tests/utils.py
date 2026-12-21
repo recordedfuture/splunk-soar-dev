@@ -110,7 +110,7 @@ def get_run_id() -> str:
     """
     Get the random id of the test run
     """
-    return generate_random_string()
+    return generate_random_string(number_of_symbols=4)
 
 
 @lru_cache(maxsize=1)
@@ -126,7 +126,7 @@ def get_shared_container() -> Container:
     """
     Create the container with the test artifacts that the test run shares
     """
-    return create_container(name=f"QA container {get_run_id()}", artifacts=TEST_ARTIFACTS)
+    return create_container(name=f"QA Event: {get_run_id()}", artifacts=TEST_ARTIFACTS)
 
 
 def create_container(name, artifacts=None) -> Container:
