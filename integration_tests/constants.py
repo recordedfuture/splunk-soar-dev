@@ -14,6 +14,8 @@ ROOT = Path(__file__).parent.parent
 MANIFEST_PATH = ROOT / "splunk-soar" / "recordedfuture.json"
 
 ASSET_NAME_PREFIX = "QA asset"
+CONTAINER_NAME_PREFIX = "QA Event:"
+CONTAINER_DESCRIPTION = "Integration test container"
 CONTAINER_TAG = "qa-it"
 ACTION_TIMEOUT_SECONDS = 600
 ACTION_POLL_INTERVAL_SECONDS = 2

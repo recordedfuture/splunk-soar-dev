@@ -12,6 +12,8 @@ from integration_tests.constants import ACTION_POLL_INTERVAL_SECONDS
 from integration_tests.constants import ACTION_TIMEOUT_SECONDS
 from integration_tests.constants import ASSET_NAME_PREFIX
 from integration_tests.constants import BASEURL
+from integration_tests.constants import CONTAINER_DESCRIPTION
+from integration_tests.constants import CONTAINER_NAME_PREFIX
 from integration_tests.constants import CONTAINER_TAG
 from integration_tests.constants import MANIFEST_PATH
 from integration_tests.constants import PTOK
@@ -126,7 +128,7 @@ def get_shared_container() -> Container:
     """
     Create the container with the test artifacts that the test run shares
     """
-    return create_container(name=f"QA Event: {get_run_id()}", artifacts=TEST_ARTIFACTS)
+    return create_container(name=f"{CONTAINER_NAME_PREFIX} {get_run_id()}", artifacts=TEST_ARTIFACTS)
 
 
 def create_container(name, artifacts=None) -> Container:
@@ -137,7 +139,7 @@ def create_container(name, artifacts=None) -> Container:
     payload = {
         "name": name,
         "label": "events",
-        "description": "Integration test container",
+        "description": CONTAINER_DESCRIPTION,
         "tags": [CONTAINER_TAG],
         "artifacts": [
             {
