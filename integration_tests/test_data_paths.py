@@ -133,5 +133,6 @@ class DataPathTest(SoarIntBaseTest):
     def test_declared_data_paths_known_mismatches(self):
         """
         Known defect: the declared data paths of these actions do not match the action results, so playbooks get no values
+        For https://recordedfuture.atlassian.net/browse/RFPD-150217
         """
         self.verify_declared_data_paths(actions=KNOWN_MISMATCH_ACTIONS)

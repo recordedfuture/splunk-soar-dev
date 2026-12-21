@@ -30,6 +30,7 @@ class UrlTest(SoarIntBaseTest):
     def test_url_reputation_with_ampersand(self):
         """
         Known defect: the gateway changes "&" in the URL to "&amp;", so the app scores a different URL
+        For https://recordedfuture.atlassian.net/browse/RFPD-150227
         """
         url = f"{KNOWN_URL}/a?b=c&d=e"
         result = self.run_successful_action(action="url reputation", parameters={"url": url})

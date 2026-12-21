@@ -19,6 +19,7 @@ class AnalystNotesTest(SoarIntBaseTest):
     def test_fetch_analyst_notes_data_count(self):
         """
         Known defect: the app adds the list of notes and then each note again, so the data has one item more than the limit
+        For https://recordedfuture.atlassian.net/browse/RFPD-150214
         """
         result = self.run_successful_action(action="fetch analyst notes", parameters={"limit": NOTES_LIMIT})
         self.assertEqual(len(result.data), NOTES_LIMIT)

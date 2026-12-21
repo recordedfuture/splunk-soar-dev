@@ -54,6 +54,7 @@ class DetectionRuleTest(SoarIntBaseTest):
     def test_detection_rule_search_file_content(self):
         """
         Known defect: the app adds the rule file to the vault before the file is flushed, so the vault file is empty
+        For https://recordedfuture.atlassian.net/browse/RFPD-150212
         """
         file_names = self.search_detection_rule_files()
         for attachment in self.get_rule_attachments(file_names=file_names):
@@ -83,6 +84,7 @@ class LinksSearchTest(SoarIntBaseTest):
     def test_links_search_timeframe_24h(self):
         """
         Known defect: the links search fails with 400 Bad Request for the timeframe -24h from the dropdown
+        For https://recordedfuture.atlassian.net/browse/RFPD-150213
         """
         self.run_successful_action(action="links search", parameters={**KNOWN_IP_ENTITY, "timeframe": "-24h"})
 

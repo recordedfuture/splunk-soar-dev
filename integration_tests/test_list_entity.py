@@ -78,6 +78,7 @@ class ListTest(SoarIntBaseTest):
     def test_list_search_by_name_with_ampersand(self):
         """
         Known defect: create list sends the name as is, but list search escapes "&" to "&amp;", so the search by exact name finds nothing
+        For https://recordedfuture.atlassian.net/browse/RFPD-150226
         """
         list_name = f"QA list A&B {generate_random_string()}"
         self.run_successful_action(action="create list", parameters={"list_name": list_name, "entity_types": "entity"})
