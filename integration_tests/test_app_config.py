@@ -10,6 +10,7 @@ ON_POLL_PLAYBOOK_ALERTS_CONFIGURATION = {"on_poll_playbook_alert_type": "malicio
 
 
 class AppTest(SoarIntBaseTest):
+
     def test_test_connectivity(self):
         """
         Verify the test connectivity of the asset

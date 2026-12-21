@@ -4,6 +4,7 @@ from integration_tests.integration_base_test import SoarIntBaseTest
 
 
 class CollectiveInsightsTest(SoarIntBaseTest):
+
     def test_collective_insights_submit(self):
         """
         Verify the submission of an IP address to Collective Insights

@@ -18,6 +18,7 @@ INTELLIGENCE_KEYS = [
 
 
 class IpTest(SoarIntBaseTest):
+
     def test_ip_reputation(self):
         """
         Verify the reputation of a known IP address

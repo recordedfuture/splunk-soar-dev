@@ -9,6 +9,7 @@ KNOWN_IP_ENTITY = {"entity_name": KNOWN_IP, "entity_type": "IpAddress"}
 
 
 class LinksSearchTest(SoarIntBaseTest):
+
     def test_links_search(self):
         """
         Verify the links search for an IP address

@@ -6,6 +6,7 @@ from integration_tests.integration_base_test import SoarIntBaseTest
 
 
 class AnalystNotesTest(SoarIntBaseTest):
+
     def test_fetch_analyst_notes(self):
         """
         Verify the fetch of analyst notes with a limit

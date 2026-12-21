@@ -21,6 +21,7 @@ LIST_CREATION_DISABLED = "Each run creates a new list in the Recorded Future acc
 
 
 class ListTest(SoarIntBaseTest):
+
     def get_entity_list_id(self) -> str:
         """
         Get the id of an existing list of type entity

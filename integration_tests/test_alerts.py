@@ -22,6 +22,7 @@ ALERT_UPDATE_KEYS = ["id", "note", "title", "status", "reviewDate", "statusDate"
 
 
 class AlertTest(SoarIntBaseTest):
+
     def test_alert_rule_search(self):
         """
         Verify the alert rule search without a search text

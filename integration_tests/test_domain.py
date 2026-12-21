@@ -20,6 +20,7 @@ INTELLIGENCE_KEYS = [
 
 
 class DomainTest(SoarIntBaseTest):
+
     def test_domain_reputation(self):
         """
         Verify the reputation of a known domain

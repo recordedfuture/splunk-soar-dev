@@ -4,6 +4,7 @@ from integration_tests.integration_base_test import SoarIntBaseTest
 
 
 class IdentityTest(SoarIntBaseTest):
+
     def search_detections(self, parameters) -> list:
         """
         Search leaked credentials and return the detections

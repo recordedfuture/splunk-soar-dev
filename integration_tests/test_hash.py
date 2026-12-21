@@ -21,6 +21,7 @@ INTELLIGENCE_KEYS = [
 
 
 class HashTest(SoarIntBaseTest):
+
     def test_file_reputation(self):
         """
         Verify the reputation of a known hash

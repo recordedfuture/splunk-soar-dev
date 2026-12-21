@@ -11,6 +11,7 @@ KNOWN_DOMAIN_ENTITY = {"entity_name": KNOWN_DOMAIN, "entity_type": "InternetDoma
 
 
 class DetectionRuleTest(SoarIntBaseTest):
+
     def search_detection_rule_files(self) -> list:
         """
         Run the detection rule search for the known domain and return the names of the rule files

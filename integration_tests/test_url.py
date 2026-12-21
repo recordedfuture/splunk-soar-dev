@@ -17,6 +17,7 @@ INTELLIGENCE_KEYS = [
 
 
 class UrlTest(SoarIntBaseTest):
+
     def test_url_reputation(self):
         """
         Verify the reputation of a known URL

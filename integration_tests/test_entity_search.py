@@ -3,6 +3,7 @@ from integration_tests.integration_base_test import SoarIntBaseTest
 
 
 class EntitySearchTest(SoarIntBaseTest):
+
     def test_entity_search(self):
         """
         Verify the entity search by name

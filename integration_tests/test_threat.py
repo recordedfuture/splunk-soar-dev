@@ -22,6 +22,7 @@ THREAT_ACTOR_KEYS = [
 
 
 class ThreatAssessmentTest(SoarIntBaseTest):
+
     def test_threat_assessment(self):
         """
         Verify the threat assessment of an IP address
@@ -80,6 +81,7 @@ class ThreatAssessmentTest(SoarIntBaseTest):
 
 
 class ThreatActorTest(SoarIntBaseTest):
+
     def test_threat_actor_intelligence(self):
         """
         Verify the intelligence of a known threat actor

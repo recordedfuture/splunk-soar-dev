@@ -36,6 +36,7 @@ CATEGORY_DETAILS_KEYS = {
 
 
 class PlaybookAlertTest(SoarIntBaseTest):
+
     def search_playbook_alerts(self, parameters) -> list:
         """
         Search playbook alerts and return the found alerts

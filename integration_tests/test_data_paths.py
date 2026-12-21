@@ -62,6 +62,7 @@ KNOWN_MISMATCH_ACTIONS = [
 
 
 class DataPathTest(SoarIntBaseTest):
+
     def get_action_parameters(self, action) -> dict:
         """
         Get the happy path parameters of an action
