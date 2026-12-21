@@ -21,7 +21,7 @@ INTELLIGENCE_KEYS = [
 UNKNOWN_HASH = "abc"
 
 
-class FileTest(SoarIntBaseTest):
+class HashTest(SoarIntBaseTest):
     def test_file_reputation(self):
         """
         Verify the reputation of a known hash

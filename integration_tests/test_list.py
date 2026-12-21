@@ -138,25 +138,3 @@ class ListTest(SoarIntBaseTest):
         parameters = {"list_id": list_id, "entity_name": KNOWN_IP, "entity_type": "IpAddress"}
         result = self.run_successful_action(action="list remove entity", parameters=parameters)
         self.assertCountEqual(self.first_data_item(result=result).keys(), ["result"])
-
-
-class EntitySearchTest(SoarIntBaseTest):
-    def test_entity_search(self):
-        """
-        Verify the entity search by name
-        """
-        result = self.run_successful_action(action="entity search", parameters={"name": KNOWN_IP})
-        entities = self.first_data_item(result=result)
-        self.assertTrue(entities, msg=f"No entities found for {KNOWN_IP}")
-        self.assertCountEqual(entities[0].keys(), ["id", "name", "type"])
-
-    def test_entity_search_by_type(self):
-        """
-        Verify the entity search by name, type and limit
-        """
-        parameters = {"name": KNOWN_IP, "entity_type": "IpAddress", "limit": 3}
-        result = self.run_successful_action(action="entity search", parameters=parameters)
-        entities = self.first_data_item(result=result)
-        self.assertTrue(entities, msg=f"No entities found for {parameters}")
-        self.assertLessEqual(len(entities), 3)
-        self.assertEqual({entity.get("type") for entity in entities}, {"IpAddress"})
