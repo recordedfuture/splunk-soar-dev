@@ -196,14 +196,14 @@ def get_vault_document(vault_document_id) -> dict:
 
 
 def wait_for_result(
-    func,
-    fargs=(),
-    fkwargs=None,
-    name=None,
-    poll_interval=0.5,
-    expected_result=True,
-    bypass_exceptions=(AttributeError,),
-    timeout=30,
+        func,
+        fargs=(),
+        fkwargs=None,
+        name=None,
+        poll_interval=0.5,
+        expected_result=True,
+        bypass_exceptions=(AttributeError,),
+        timeout=30,
 ):
     """
     Call func until bool(result) is expected_result or the timeout ends, and return the last result
@@ -245,24 +245,19 @@ def wait_for_result(
     return result
 
 
-def wait_for_action_run(action_run_id, timeout=ACTION_TIMEOUT_SECONDS) -> dict:
+def wait_for_action_run(action_run_id, raise_exception=True, timeout=ACTION_TIMEOUT_SECONDS) -> None:
     """
-    Wait until an action run ends and return it
+    Wait until an action run ends
     """
-
-    def _get_ended_action_run():
-        action_run = do_soar_request(path=f"/action_run/{action_run_id}")
-        return action_run if action_run.get("status") not in ACTION_RUN_ACTIVE_STATUSES else None
 
     action_run = wait_for_result(
-        func=_get_ended_action_run,
-        name=f"*** Waiting for action run {action_run_id} to end",
+        lambda: do_soar_request(path=f"/action_run/{action_run_id}").get("status") not in ACTION_RUN_ACTIVE_STATUSES,
+        name=f"*** Waiting for action run #'{action_run_id}' to end",
         poll_interval=ACTION_POLL_INTERVAL_SECONDS,
         timeout=timeout,
     )
-    if not action_run:
-        raise TestException(f"Action run {action_run_id} did not end in {timeout} seconds")
-    return action_run
+    if not action_run and raise_exception:
+        raise TestException(f"Action run \"{action_run_id}\" did not end in \"{timeout}\" seconds")
 
 
 def run_action(action, parameters, container_id, asset, timeout=ACTION_TIMEOUT_SECONDS) -> list:
@@ -279,8 +274,8 @@ def run_action(action, parameters, container_id, asset, timeout=ACTION_TIMEOUT_S
     action_run_id = resp.get("action_run_id")
     if not action_run_id:
         raise TestException(f'No action run id in the response to run "{action}": {resp}')
-    action_run = wait_for_action_run(action_run_id=action_run_id, timeout=timeout)
-    logger.debug(f'*** Action run {action_run_id} "{action}" ended: {action_run.get("status")} {action_run.get("message")}')
+    wait_for_action_run(action_run_id=action_run_id, timeout=timeout)
+    logger.debug(f'*** Action run #"{action_run_id}" "{action}" ended')
 
     results = []
     for app_run in do_soar_request(path=f"/action_run/{action_run_id}/app_runs").get("data", []):
