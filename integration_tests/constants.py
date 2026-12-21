@@ -5,13 +5,14 @@ PHOST = os.environ.get("PHOST")
 PTOK = os.environ.get("PTOK")
 RF_TOKEN = os.environ.get("RF_TOKEN")
 BASEURL = f"https://{PHOST}/rest"
+RF_BASE_URL = "https://api.recordedfuture.com/gw/phantom"
+
 # Off for the self-signed certificate of the test instances
 VERIFY_SSL = os.environ.get("SOAR_VERIFY_SSL", "0") == "1"
 
 ROOT = Path(__file__).parent.parent
 MANIFEST_PATH = ROOT / "splunk-soar" / "recordedfuture.json"
 
-RF_BASE_URL = "https://api.recordedfuture.com/gw/phantom"
 ASSET_NAME_PREFIX = "QA asset"
 CONTAINER_TAG = "qa-it"
 ACTION_TIMEOUT_SECONDS = 600
