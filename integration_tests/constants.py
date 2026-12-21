@@ -21,6 +21,8 @@ CONTAINER_DESCRIPTION = "Integration test container"
 CONTAINER_TAG = "qa-it"
 ACTION_TIMEOUT_SECONDS = 600
 ACTION_POLL_INTERVAL_SECONDS = 2
+# Statuses of an action run that has not ended
+ACTION_RUN_ACTIVE_STATUSES = ("pending", "running")
 # SHA-1 of empty content, the vault reports it for an empty file
 EMPTY_FILE_SHA1 = "da39a3ee5e6b4b0d3255bfef95601890afd80709"
 
@@ -35,6 +37,9 @@ KNOWN_DOMAIN = IOC_SAMPLES.get("domain")[0]
 KNOWN_HASH = IOC_SAMPLES.get("hash")[0]
 KNOWN_VULNERABILITY = IOC_SAMPLES.get("vulnerability")[0]
 KNOWN_URL = IOC_SAMPLES.get("url")[1]
+# Values that Recorded Future cannot resolve, the gateway returns an empty result for them
+UNKNOWN_HASH = "abc"
+UNKNOWN_VULNERABILITY = "CVE-0000-00000"
 KNOWN_THREAT_ACTOR = "Killnet"
 KNOWN_ALERT_ID = "BawkRxK"
 KNOWN_ALERT_RULE_ID = "n4mLkw"
@@ -69,6 +74,7 @@ LINKS_SEARCH_TIMEFRAMES = ["-90d", "-30d", "-7d"]
 # Sample IP address with links of each source type, no sample IP address has both
 LINKS_SEARCH_SOURCE_TYPE_IPS = {"technical": SECOND_IP, "insikt": KNOWN_IP}
 ANALYST_NOTE_SERIALIZATIONS = ["id", "min", "full"]
+NOTES_LIMIT = 2
 
 REPUTATION_KEYS = [
     "id",

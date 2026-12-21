@@ -2,6 +2,7 @@ import unittest
 
 from integration_tests.constants import KNOWN_HASH
 from integration_tests.constants import REPUTATION_KEYS
+from integration_tests.constants import UNKNOWN_HASH
 from integration_tests.integration_base_test import SoarIntBaseTest
 
 INTELLIGENCE_KEYS = [
@@ -17,8 +18,6 @@ INTELLIGENCE_KEYS = [
     "relatedEntities",
     "recordedfutureLinks",
 ]
-# The gateway returns an empty result for this value
-UNKNOWN_HASH = "abc"
 
 
 class HashTest(SoarIntBaseTest):

@@ -11,6 +11,7 @@ from recordedfuture.integrations.pi_testing_framework.utils.helpers import gener
 from recordedfuture.integrations.pi_testing_framework.utils.loggers.logger import logger
 
 from integration_tests.constants import ACTION_POLL_INTERVAL_SECONDS
+from integration_tests.constants import ACTION_RUN_ACTIVE_STATUSES
 from integration_tests.constants import ACTION_TIMEOUT_SECONDS
 from integration_tests.constants import ASSET_NAME_PREFIX
 from integration_tests.constants import BASEURL
@@ -23,8 +24,6 @@ from integration_tests.constants import RF_BASE_URL
 from integration_tests.constants import RF_TOKEN
 from integration_tests.constants import TEST_ARTIFACTS
 from integration_tests.constants import VERIFY_SSL
-
-ACTION_RUN_ACTIVE_STATUSES = ("pending", "running")
 
 
 class Asset(NamedTuple):

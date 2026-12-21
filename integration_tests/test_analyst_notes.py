@@ -1,9 +1,8 @@
 import unittest
 
 from integration_tests.constants import ANALYST_NOTE_SERIALIZATIONS
+from integration_tests.constants import NOTES_LIMIT
 from integration_tests.integration_base_test import SoarIntBaseTest
-
-NOTES_LIMIT = 2
 
 
 class AnalystNotesTest(SoarIntBaseTest):
