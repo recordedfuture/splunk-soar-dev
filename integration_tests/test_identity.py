@@ -1,3 +1,4 @@
+from integration_tests.constants import KNOWN_DOMAIN
 from integration_tests.constants import LEAKED_CREDENTIALS_DOMAIN
 from integration_tests.integration_base_test import SoarIntBaseTest
 
@@ -21,7 +22,7 @@ class IdentityTest(SoarIntBaseTest):
             self.assertTrue(detections, msg=f"No leaked credentials found for {LEAKED_CREDENTIALS_DOMAIN}")
             self.assertLessEqual(len(detections), 2)
         with self.subTest(msg="Verify leaked credentials search for two domains with a space after the comma"):
-            detections = self.search_detections(parameters={"domains": f"{LEAKED_CREDENTIALS_DOMAIN}, example.com", "limit": 1})
+            detections = self.search_detections(parameters={"domains": f"{LEAKED_CREDENTIALS_DOMAIN}, {KNOWN_DOMAIN}", "limit": 1})
             self.assertEqual(len(detections), 1)
         with self.subTest(msg="Verify leaked credentials search with limit 0"):
             detections = self.search_detections(parameters={"domains": LEAKED_CREDENTIALS_DOMAIN, "limit": 0})

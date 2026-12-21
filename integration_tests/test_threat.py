@@ -3,6 +3,7 @@ from recordedfuture.integrations.pi_testing_framework.utils.helpers import gener
 from integration_tests.constants import KNOWN_DOMAIN
 from integration_tests.constants import KNOWN_IP
 from integration_tests.constants import KNOWN_THREAT_ACTOR
+from integration_tests.constants import SECOND_IP
 from integration_tests.constants import THREAT_ASSESSMENT_CONTEXTS
 from integration_tests.integration_base_test import SoarIntBaseTest
 
@@ -18,7 +19,6 @@ THREAT_ACTOR_KEYS = [
     "categories",
     "opportunity",
 ]
-SECOND_IP = "1.1.1.1"
 
 
 class ThreatAssessmentTest(SoarIntBaseTest):

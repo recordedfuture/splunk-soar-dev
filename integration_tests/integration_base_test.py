@@ -2,6 +2,8 @@ import unittest
 import warnings
 
 from recordedfuture.integrations.pi_testing_framework.exceptions import TestException
+from recordedfuture.integrations.pi_testing_framework.test_bfi.env import DEVTRACK_ENVS
+from recordedfuture.integrations.pi_testing_framework.test_bfi.env import TEST_ENV
 from recordedfuture.integrations.pi_testing_framework.utils.loggers.logger import logger
 from urllib3.exceptions import InsecureRequestWarning
 
@@ -27,6 +29,9 @@ class SoarIntBaseTest(unittest.TestCase):
         warnings.simplefilter("ignore", InsecureRequestWarning)
         if not PHOST or not PTOK or not RF_TOKEN:
             raise TestException("This test script must be called with the environment variables PHOST, PTOK and RF_TOKEN set.")
+        # The IOC samples in constants.py depend on TEST_ENV, the devtrack samples do not match the production gateway
+        if TEST_ENV in DEVTRACK_ENVS:
+            raise TestException(f'TEST_ENV "{TEST_ENV}" is not supported: the assets use the production gateway. Use "prod" or "bfi_qa".')
         cls.asset = get_shared_asset()
         cls.container = get_shared_container()
 

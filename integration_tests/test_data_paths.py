@@ -33,7 +33,7 @@ ACTION_PARAMETERS = {
     "list search": {"entity_types": "entity", "limit": 2},
     "entity search": {"name": KNOWN_IP, "limit": 3},
     "links search": {"entity_name": KNOWN_IP, "entity_type": "IpAddress"},
-    "detection rule search": {"entity_name": KNOWN_IP, "entity_type": "IpAddress"},
+    "detection rule search": {"entity_name": KNOWN_DOMAIN, "entity_type": "InternetDomainName"},
     "threat actor intelligence": {"threat_actor": KNOWN_THREAT_ACTOR, "links": True},
     "threat map": {},
     "fetch analyst notes": {"limit": 2},

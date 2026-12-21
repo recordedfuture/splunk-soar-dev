@@ -3,8 +3,9 @@ import unittest
 from recordedfuture.integrations.pi_testing_framework.test_bfi.samples import entity_types as sample_entities
 
 from integration_tests.constants import EMPTY_FILE_SHA1
+from integration_tests.constants import KNOWN_DOMAIN
 from integration_tests.constants import KNOWN_IP
-from integration_tests.constants import LINKS_SEARCH_SOURCE_TYPES
+from integration_tests.constants import LINKS_SEARCH_SOURCE_TYPE_IPS
 from integration_tests.constants import LINKS_SEARCH_TIMEFRAMES
 from integration_tests.integration_base_test import SoarIntBaseTest
 from integration_tests.utils import get_container_attachments
@@ -12,16 +13,17 @@ from integration_tests.utils import get_vault_document
 
 DETECTION_RULE_KEYS = ["id", "type", "rules", "title", "created", "updated", "description"]
 KNOWN_IP_ENTITY = {"entity_name": KNOWN_IP, "entity_type": "IpAddress"}
+KNOWN_DOMAIN_ENTITY = {"entity_name": KNOWN_DOMAIN, "entity_type": "InternetDomainName"}
 
 
 class DetectionRuleTest(SoarIntBaseTest):
     def search_detection_rule_files(self) -> list:
         """
-        Run the detection rule search for the known IP address and return the names of the rule files
+        Run the detection rule search for the known domain and return the names of the rule files
         """
-        result = self.run_successful_action(action="detection rule search", parameters=KNOWN_IP_ENTITY)
+        result = self.run_successful_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY)
         detection_rules = self.first_data_item(result=result)
-        self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_IP}")
+        self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_DOMAIN}")
         file_names = [rule.get("file_name") for detection_rule in detection_rules for rule in detection_rule.get("rules", [])]
         self.assertTrue(file_names, msg=f"No rule files in the detection rules: {detection_rules}")
         return file_names
@@ -40,9 +42,9 @@ class DetectionRuleTest(SoarIntBaseTest):
         """
         Verify the detection rule search and the rule files in the container
         """
-        result = self.run_successful_action(action="detection rule search", parameters=KNOWN_IP_ENTITY)
+        result = self.run_successful_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY)
         detection_rules = self.first_data_item(result=result)
-        self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_IP}")
+        self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_DOMAIN}")
         self.assertCountEqual(detection_rules[0].keys(), DETECTION_RULE_KEYS)
         file_names = [rule.get("file_name") for detection_rule in detection_rules for rule in detection_rule.get("rules", [])]
         attachment_names = [attachment.get("name") for attachment in self.get_rule_attachments(file_names=file_names)]
@@ -92,11 +94,12 @@ class LinksSearchTest(SoarIntBaseTest):
         """
         Verify that the links search returns only links of the selected source type
         """
-        for source_type in LINKS_SEARCH_SOURCE_TYPES:
+        for source_type, ip in LINKS_SEARCH_SOURCE_TYPE_IPS.items():
             with self.subTest(msg=f"Verify links search with source type {source_type}"):
-                result = self.run_successful_action(action="links search", parameters={**KNOWN_IP_ENTITY, "source_type": source_type})
+                parameters = {"entity_name": ip, "entity_type": "IpAddress", "source_type": source_type}
+                result = self.run_successful_action(action="links search", parameters=parameters)
                 links = [link for type_links in self.first_data_item(result=result).get("links", {}).values() for link in type_links or []]
-                self.assertTrue(links, msg=f"No {source_type} links found for {KNOWN_IP}")
+                self.assertTrue(links, msg=f"No {source_type} links found for {ip}")
                 self.assertEqual({link.get("source") for link in links}, {source_type})
 
 

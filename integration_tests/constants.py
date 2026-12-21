@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from recordedfuture.integrations.pi_testing_framework.test_bfi.base_test import BaseTest
+
 PHOST = os.environ.get("PHOST")
 PTOK = os.environ.get("PTOK")
 RF_TOKEN = os.environ.get("RF_TOKEN")
@@ -22,11 +24,17 @@ ACTION_POLL_INTERVAL_SECONDS = 2
 # SHA-1 of empty content, the vault reports it for an empty file
 EMPTY_FILE_SHA1 = "da39a3ee5e6b4b0d3255bfef95601890afd80709"
 
-KNOWN_IP = "8.8.8.8"
-KNOWN_DOMAIN = "google.com"
-KNOWN_HASH = "f3c20ff70c1c69098bcacc8d6857d542661781851d68094d8aa9126a111ad541"
-KNOWN_VULNERABILITY = "CVE-2013-2094"
-KNOWN_URL = "https://www.example.com"
+# IOC samples of pi-testing-framework (BaseTest.set_ioc_data) for TEST_ENV
+BaseTest.set_ioc_data()
+IOC_SAMPLES = BaseTest.samples
+
+KNOWN_IP = IOC_SAMPLES["ip"][0]
+SECOND_IP = IOC_SAMPLES["ip"][1]
+# The domain has detection rules, the IP addresses have none
+KNOWN_DOMAIN = IOC_SAMPLES["domain"][0]
+KNOWN_HASH = IOC_SAMPLES["hash"][0]
+KNOWN_VULNERABILITY = IOC_SAMPLES["vulnerability"][0]
+KNOWN_URL = IOC_SAMPLES["url"][1]
 KNOWN_THREAT_ACTOR = "Killnet"
 KNOWN_ALERT_ID = "BawkRxK"
 KNOWN_ALERT_RULE_ID = "n4mLkw"
@@ -39,7 +47,7 @@ NO_INFORMATION_MESSAGE = "Recorded Future does not have any information on this 
 TEST_ARTIFACTS = [
     {"name": "QA IP address", "cef_field": "destinationAddress", "value": KNOWN_IP, "cef_types": ["ip"]},
     {"name": "QA domain", "cef_field": "destinationDnsDomain", "value": KNOWN_DOMAIN, "cef_types": ["domain"]},
-    {"name": "QA hash", "cef_field": "fileHash", "value": KNOWN_HASH, "cef_types": ["hash", "sha256"]},
+    {"name": "QA hash", "cef_field": "fileHash", "value": KNOWN_HASH, "cef_types": ["hash", "md5"]},
     {"name": "QA URL", "cef_field": "requestURL", "value": KNOWN_URL, "cef_types": ["url"]},
     {"name": "QA vulnerability", "cef_field": "cve", "value": KNOWN_VULNERABILITY, "cef_types": ["cve", "vulnerability"]},
     {"name": "QA leaked credentials domain", "cef_field": "destinationDnsDomain", "value": LEAKED_CREDENTIALS_DOMAIN, "cef_types": ["domain"]},
@@ -58,7 +66,8 @@ PLAYBOOK_ALERT_CATEGORIES = [
 ]
 THREAT_ASSESSMENT_CONTEXTS = ["c2", "malware", "phishing"]
 LINKS_SEARCH_TIMEFRAMES = ["-90d", "-30d", "-7d"]
-LINKS_SEARCH_SOURCE_TYPES = ["technical", "insikt"]
+# Sample IP address with links of each source type, no sample IP address has both
+LINKS_SEARCH_SOURCE_TYPE_IPS = {"technical": SECOND_IP, "insikt": KNOWN_IP}
 ANALYST_NOTE_SERIALIZATIONS = ["id", "min", "full"]
 
 REPUTATION_KEYS = [

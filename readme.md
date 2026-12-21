@@ -111,6 +111,7 @@ You can copy `.env.example` to your own env file and source it.
 | `PTOK` | yes | Token of the automation user (`ph-auth-token`) |
 | `RF_TOKEN` | yes | Recorded Future API token. The tests put it in the assets that they create |
 | `SOAR_VERIFY_SSL` | no | Set to `1` to verify the TLS certificate. Off by default for the self-signed certificate of test instances |
+| `TEST_ENV` | no | Environment of the `pi-testing-framework` IOC samples (`set_ioc_data` of `BaseTest`). Default `prod`. Use `prod` or `bfi_qa`, because the assets use the production gateway |
 
 ```bash
 export PHOST="in-1137a.recfut.net"
@@ -145,7 +146,7 @@ In the Recorded Future account of `RF_TOKEN`:
 
 - `alert update` sets alert `BawkRxK` to `New` and adds the note `Test note <random>`.
 - `playbook alert update` sets the priority of the first playbook alert to `High` and adds a log message.
-- The list tests add and remove `8.8.8.8` in the first list of type `entity`.
+- The list tests add and remove the first sample IP address of `pi-testing-framework` (`KNOWN_IP`) in the first list of type `entity`.
 - `collective insights submit` sends the sample IP address of `pi-testing-framework` once per run.
 - The list creation tests are skipped, because the app has no action to delete lists.
 
@@ -153,6 +154,7 @@ In the Recorded Future account of `RF_TOKEN`:
 
 - Each action in `splunk-soar/recordedfuture.json` must have a test method `test_<action identifier>` (with `-` changed to `_`). Test method names must be unique in all test files. `test_action_inclusion.py` checks this.
 - Use the helpers in `integration_tests/utils.py` and the base class `SoarIntBaseTest` in `integration_tests/integration_base_test.py`. Put shared test data in `integration_tests/constants.py`.
+- Take the IOCs (IP address, domain, hash, URL, vulnerability) from the `pi-testing-framework` samples (`IOC_SAMPLES` in `integration_tests/constants.py`). Do not use other public values.
 - To wait for a result, use `wait_for_result` in `integration_tests/utils.py`. It has the same logic as `wait_for_result` in `recfut/app-splunk`.
 - The tests run actions as a user does in the UI. If a parameter value is an artifact value of the test container, the action runs on that artifact (`context.artifact_id`). Other values, for example random or unknown values, run without an artifact, as values that a user types in.
 - A test for a known app defect keeps the correct expected result and has the decorator `@unittest.expectedFailure`. Its docstring starts with `Known defect:`. The next docstring line links the Jira ticket: `For https://recordedfuture.atlassian.net/browse/<ticket key>`. When the app is fixed, unittest reports an unexpected success and the run fails. Then remove the decorator.
