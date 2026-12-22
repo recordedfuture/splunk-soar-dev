@@ -21,6 +21,8 @@ CONTAINER_DESCRIPTION = "Integration test container"
 CONTAINER_TAG = "qa-it"
 ACTION_TIMEOUT_SECONDS = 600
 ACTION_POLL_INTERVAL_SECONDS = 2
+# Connect and read timeout of each SOAR REST request, in seconds
+SOAR_REQUEST_TIMEOUT_SECONDS = (10, 120)
 # Statuses of an action run that has not ended
 ACTION_RUN_ACTIVE_STATUSES = ("pending", "running")
 # SHA-1 of empty content, the vault reports it for an empty file

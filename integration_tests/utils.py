@@ -22,6 +22,7 @@ from integration_tests.constants import MANIFEST_PATH
 from integration_tests.constants import PTOK
 from integration_tests.constants import RF_BASE_URL
 from integration_tests.constants import RF_TOKEN
+from integration_tests.constants import SOAR_REQUEST_TIMEOUT_SECONDS
 from integration_tests.constants import TEST_ARTIFACTS
 from integration_tests.constants import VERIFY_SSL
 
@@ -61,6 +62,7 @@ def do_soar_request(path, method="GET", payload=None, params=None, expected_stat
         params=params,
         expected_status=expected_status,
         verify=VERIFY_SSL,
+        timeout=SOAR_REQUEST_TIMEOUT_SECONDS,
     )
 
 
