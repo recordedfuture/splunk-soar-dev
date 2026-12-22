@@ -71,6 +71,11 @@ class AlertTest(SoarIntBaseTest):
         self.assertEqual(search_result.get("rule", {}).get("id"), KNOWN_ALERT_RULE_ID)
         self.assertTrue(search_result.get("alerts"), msg=f"No alerts for rule {KNOWN_ALERT_RULE_ID} in {KNOWN_ALERT_TIMEFRAME}")
         self.assertEqual(result.summary.get("alerts_returned"), len(search_result.get("alerts")))
+        start_date, end_date = KNOWN_ALERT_TIMEFRAME.strip("[]").split(",")
+        for alert in search_result.get("alerts"):
+            with self.subTest(msg=f"Verify alert {alert.get('id')} is in {KNOWN_ALERT_TIMEFRAME}"):
+                self.assertTrue(start_date <= str(alert.get("triggered"))[:10] <= end_date, msg=f"Triggered: {alert.get('triggered')}")
+        self.assertIn(KNOWN_ALERT_ID, [alert.get("id") for alert in search_result.get("alerts")])
 
     def test_alert_search_unknown_rule(self):
         """
