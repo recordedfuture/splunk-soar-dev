@@ -10,17 +10,13 @@ KNOWN_DOMAIN_ENTITY = {"entity_name": KNOWN_DOMAIN, "entity_type": "InternetDoma
 
 class DetectionRuleTest(SoarIntBaseTest):
 
-    def get_attachment_ids(self) -> set:
-        """
-        Get the ids of the attachments of the test container
-        """
-        return {attachment.get("id") for attachment in get_container_attachments(container_id=self.container.id)}
-
     def search_detection_rules(self) -> tuple:
         """
         Run the detection rule search for the known domain, and return the detection rules and the attachments that the search added
         """
-        attachment_ids = self.get_attachment_ids()
+        attachments = get_container_attachments(container_id=self.container.id)
+        attachment_ids = {attachment.get("id") for attachment in attachments}
+
         result = self.run_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY, is_successful=True)
         detection_rules = self.get_first_data_item(result=result)
         self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_DOMAIN}")
