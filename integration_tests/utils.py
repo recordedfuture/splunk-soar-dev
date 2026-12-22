@@ -22,6 +22,7 @@ from integration_tests.constants import MANIFEST_PATH
 from integration_tests.constants import PTOK
 from integration_tests.constants import RF_BASE_URL
 from integration_tests.constants import RF_TOKEN
+from integration_tests.constants import SOAR_REQUEST_TIMEOUT_SECONDS
 from integration_tests.constants import TEST_ARTIFACTS
 from integration_tests.constants import VERIFY_SSL
 
@@ -61,6 +62,7 @@ def do_soar_request(path, method="GET", payload=None, params=None, expected_stat
         params=params,
         expected_status=expected_status,
         verify=VERIFY_SSL,
+        timeout=SOAR_REQUEST_TIMEOUT_SECONDS,
     )
 
 
@@ -164,7 +166,11 @@ def create_container(name, artifacts=None) -> Container:
     artifact_results = resp.get("artifacts", [])
     if len(artifact_results) != len(artifacts) or not all(result.get("success") for result in artifact_results):
         raise TestException(f'Not all artifacts were created in container "{name}": {resp}')
-    artifact_ids = {artifact.get("value"): result.get("id") for artifact, result in zip(artifacts, artifact_results, strict=True)}
+    artifact_ids = {}
+    for artifact, result in zip(artifacts, artifact_results, strict=True):
+        if not result.get("id"):
+            raise TestException(f'No id for artifact "{artifact.get("name")}" in container "{name}": {result}')
+        artifact_ids[artifact.get("value")] = result.get("id")
     return Container(id=container_id, artifact_ids=artifact_ids)
 
 
@@ -173,7 +179,10 @@ def get_asset_container_count(asset_id) -> int:
     Count the containers that an asset ingested
     """
     resp = do_soar_request(path="/container", params={"_filter_asset": asset_id, "page_size": 1})
-    return resp.get("count")
+    count = resp.get("count")
+    if not isinstance(count, int) or count < 0:
+        raise TestException(f"No valid container count for asset {asset_id}: {resp}")
+    return count
 
 
 def get_asset_containers(asset_id) -> list:

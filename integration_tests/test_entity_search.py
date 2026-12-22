@@ -12,6 +12,7 @@ class EntitySearchTest(SoarIntBaseTest):
         entities = self.get_first_data_item(result=result)
         self.assertTrue(entities, msg=f"No entities found for {KNOWN_IP}")
         self.assertCountEqual(entities[0].keys(), ["id", "name", "type"])
+        self.assertIn(KNOWN_IP, [entity.get("name") for entity in entities])
 
     def test_entity_search_by_type(self):
         """
@@ -23,3 +24,4 @@ class EntitySearchTest(SoarIntBaseTest):
         self.assertTrue(entities, msg=f"No entities found for {parameters}")
         self.assertLessEqual(len(entities), 3)
         self.assertEqual({entity.get("type") for entity in entities}, {"IpAddress"})
+        self.assertIn(KNOWN_IP, [entity.get("name") for entity in entities])

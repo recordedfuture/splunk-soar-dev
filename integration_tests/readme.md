@@ -64,9 +64,12 @@ python -m unittest discover -s integration_tests -t .
 python -m unittest integration_tests.test_ip
 python -m unittest integration_tests.test_ip.IpTest
 python -m unittest integration_tests.test_ip.IpTest.test_ip_reputation
+
+# All integration tests with JUnit XML reports (one file for each test class) in test-reports/
+python -m xmlrunner discover -s integration_tests -t . -o test-reports
 ```
 
-A full run takes about 11 minutes (74 tests).
+A full run takes about 12 minutes (74 tests).
 
 ## What the tests change
 

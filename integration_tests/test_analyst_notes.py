@@ -4,6 +4,13 @@ from integration_tests.constants import ANALYST_NOTE_SERIALIZATIONS
 from integration_tests.constants import NOTES_LIMIT
 from integration_tests.integration_base_test import SoarIntBaseTest
 
+# Entity fields that each serialization fills, checked on the source of a note
+SOURCE_FIELDS_BY_SERIALIZATION = {
+    "id": {"name": False, "type": False},
+    "min": {"name": True, "type": False},
+    "full": {"name": True, "type": True},
+}
+
 
 class AnalystNotesTest(SoarIntBaseTest):
 
@@ -32,7 +39,7 @@ class AnalystNotesTest(SoarIntBaseTest):
 
     def test_fetch_analyst_notes_serialization(self):
         """
-        Verify the fetch of analyst notes for each serialization
+        Verify the entity representation in analyst notes for each serialization
         """
         for serialization in ANALYST_NOTE_SERIALIZATIONS:
             with self.subTest(msg=f"Verify fetch analyst notes with serialization {serialization}"):
@@ -40,3 +47,10 @@ class AnalystNotesTest(SoarIntBaseTest):
                     action="fetch analyst notes", parameters={"limit": 1, "serialization": serialization}, is_successful=True
                 )
                 self.assertLessEqual(result.summary.get("total_notes"), 1)
+                expected_fields = SOURCE_FIELDS_BY_SERIALIZATION.get(serialization)
+                for note in [item for item in result.data if isinstance(item, dict)]:
+                    source = note.get("source", {})
+                    self.assertTrue(source.get("id"), msg=f"No source id with serialization {serialization}: {source}")
+                    for field, is_expected in expected_fields.items():
+                        message = f"Source {field} with serialization {serialization}: {source}"
+                        self.assertEqual(bool(source.get(field)), is_expected, msg=message)
