@@ -27,7 +27,11 @@ class IpTest(SoarIntBaseTest):
         reputation = self.get_first_data_item(result=result)
         self.assertCountEqual(reputation.keys(), REPUTATION_KEYS)
         self.assertEqual(reputation.get("name"), KNOWN_IP)
-        self.assertIn("risk score", result.summary, msg=f"No risk score in the summary: {result.summary}")
+        for key in ["riskscore", "rulecount", "maxrules"]:
+            with self.subTest(msg=f"Verify {key} is a number"):
+                self.assertIsInstance(reputation.get(key), int, msg=f"{key}: {reputation.get(key)}")
+        self.assertEqual(result.summary.get("risk score"), reputation.get("riskscore"))
+        self.assertEqual(result.summary.get("risk summary"), f"{reputation.get('rulecount')} rules triggered of {reputation.get('maxrules')}")
 
     def test_ip_reputation_invalid_ip(self):
         """
