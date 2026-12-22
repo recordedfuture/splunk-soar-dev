@@ -48,7 +48,7 @@ def clean(c):
 @task
 def check_black(c):
     """Check that code complies with black requirements"""
-    c.run("ruff format --check . --line-length 145")
+    c.run("ruff format --check . --line-length 145 --extend-exclude integration_tests")
 
 
 @task

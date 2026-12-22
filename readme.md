@@ -55,45 +55,15 @@ The `inv package` command will create a package with the release version as stat
 
 ## Testing
 
-There are some unittests in the splunk-soar app, so you can run them from there. The description below goes for the integration tests in this directory.
+This repo has two test suites:
 
-In `test_action_inclusion`, we do assert that all actions have test method associated with them.
+- **App unit tests** in `splunk-soar/tests`. They use mocks and run with pytest:
 
-To run the integration tests start splunk-soar in smeden.
+  ```shell
+  pytest -c splunk-soar/pytest.ini splunk-soar/tests
+  ```
 
-```bash
-@smeden create_int splunk_soar dev current 72
-```
-
-NOTE: **The start of the instance takes around 30min.**
-
-Login
-username: soar_local_admin
-password: (check keeper at Admin login for splunk soar)
-
-Once splunk is started you need to get an auth token to the instance. You'll find this auth token in
-
-- `Administration > User Managment > Users > Add User > Select automation`.
-
-There may already be an automation user, in which case you can use the token from there. The automation user needs the role `Observer` to work.
-
-Set the environment variables, you can use .env.example and create your own .env
-
-```bash
-export PHOST="in-1137a.recfut.net"
-export PTOK=<token>
-export RF_TOKEN=<token>
-```
-
-Run it!
-
-```shell
-pytest integration_tests
-
-# This is unittests only in the splunk-soar app.
-pytest -c splunk-soar/pytest.ini splunk-soar/tests
-```
-
+- **Integration tests** in `integration_tests/`. They run with `unittest` against a live Splunk SOAR instance with the app installed. They send all REST calls through `do_request` of `pi-testing-framework`. See [integration_tests/readme.md](integration_tests/readme.md) for the setup, the run commands and the rules.
 
 ### Install the app on host
 
