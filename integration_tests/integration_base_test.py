@@ -48,7 +48,7 @@ class SoarIntBaseTest(unittest.TestCase):
         )
         return {"context": {"artifact_id": artifact_id}} if artifact_id else {}
 
-    def run_action(self, action, parameters=None, asset=None, is_successful=True) -> ActionResult:
+    def run_action(self, action, parameters=None, asset=None, *, is_successful) -> ActionResult:
         """
         Run an app action as a user runs it in the UI, verify its status and return its action result
 
@@ -56,7 +56,7 @@ class SoarIntBaseTest(unittest.TestCase):
         :param parameters: action parameters. If a parameter value is an artifact value of the test container,
             the action runs on that artifact. Default: no parameters
         :param asset: asset to run the action on. Default: the asset that the test run shares
-        :param is_successful: True to verify that the action status is "success", False to verify that it is "failed"
+        :param is_successful: required keyword. True to verify that the action status is "success", False to verify that it is "failed"
         :return: the one action result of the action run
         """
         parameters = parameters or {}
