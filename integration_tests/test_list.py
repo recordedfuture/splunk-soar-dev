@@ -138,4 +138,10 @@ class ListTest(SoarIntBaseTest):
         self.add_entity_to_list(list_id=list_id, entity_name=KNOWN_IP, entity_type="IpAddress")
         parameters = {"list_id": list_id, "entity_name": KNOWN_IP, "entity_type": "IpAddress"}
         result = self.run_action(action="list remove entity", parameters=parameters, is_successful=True)
-        self.assertCountEqual(self.get_first_data_item(result=result).keys(), ["result"])
+        removal = self.get_first_data_item(result=result)
+        self.assertCountEqual(removal.keys(), ["result"])
+        self.assertEqual(removal.get("result"), "removed")
+        result = self.run_action(action="list entities", parameters={"list_id": list_id}, is_successful=True)
+        entities = result.data[0] if result.data else []
+        names = [entity.get("entity", {}).get("name") for entity in entities]
+        self.assertNotIn(KNOWN_IP, names, msg=f"{KNOWN_IP} is still in list {list_id}")
