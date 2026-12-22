@@ -1,10 +1,8 @@
 import unittest
 
-from integration_tests.constants import EMPTY_FILE_SHA1
 from integration_tests.constants import KNOWN_DOMAIN
 from integration_tests.integration_base_test import SoarIntBaseTest
 from integration_tests.utils import get_container_attachments
-from integration_tests.utils import get_vault_document
 
 DETECTION_RULE_KEYS = ["id", "type", "rules", "title", "created", "updated", "description"]
 KNOWN_DOMAIN_ENTITY = {"entity_name": KNOWN_DOMAIN, "entity_type": "InternetDomainName"}
@@ -12,38 +10,43 @@ KNOWN_DOMAIN_ENTITY = {"entity_name": KNOWN_DOMAIN, "entity_type": "InternetDoma
 
 class DetectionRuleTest(SoarIntBaseTest):
 
-    def search_detection_rule_files(self) -> list:
+    def get_attachment_ids(self) -> set:
         """
-        Run the detection rule search for the known domain and return the names of the rule files
+        Get the ids of the attachments of the test container
         """
+        return {attachment.get("id") for attachment in get_container_attachments(container_id=self.container.id)}
+
+    def search_detection_rules(self) -> tuple:
+        """
+        Run the detection rule search for the known domain, and return the detection rules and the attachments that the search added
+        """
+        attachment_ids = self.get_attachment_ids()
         result = self.run_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY, is_successful=True)
         detection_rules = self.get_first_data_item(result=result)
         self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_DOMAIN}")
-        file_names = [rule.get("file_name") for detection_rule in detection_rules for rule in detection_rule.get("rules", [])]
-        self.assertTrue(file_names, msg=f"No rule files in the detection rules: {detection_rules}")
-        return file_names
-
-    def get_rule_attachments(self, file_names) -> list:
-        """
-        Get the container attachments of the rule files
-        """
-        attachments = [
-            attachment for attachment in get_container_attachments(container_id=self.container.id) if attachment.get("name") in file_names
+        new_attachments = [
+            attachment
+            for attachment in get_container_attachments(container_id=self.container.id)
+            if attachment.get("id") not in attachment_ids
         ]
-        self.assertTrue(attachments, msg=f"No attachments for the rule files {file_names} in container {self.container.id}")
-        return attachments
+        return detection_rules, new_attachments
+
+    def get_rule_file_names(self, detection_rules) -> list:
+        """
+        Get the names of the rule files of the detection rules
+        """
+        file_names = [rule.get("file_name") for detection_rule in detection_rules for rule in detection_rule.get("rules", [])]
+        self.assertTrue(file_names, msg=f"No rule files in the detection rules of {KNOWN_DOMAIN}")
+        return file_names
 
     def test_detection_rule_search(self):
         """
-        Verify the detection rule search and the rule files in the container
+        Verify the detection rule search and the rule files that it adds to the container
         """
-        result = self.run_action(action="detection rule search", parameters=KNOWN_DOMAIN_ENTITY, is_successful=True)
-        detection_rules = self.get_first_data_item(result=result)
-        self.assertTrue(detection_rules, msg=f"No detection rules found for {KNOWN_DOMAIN}")
+        detection_rules, attachments = self.search_detection_rules()
         self.assertCountEqual(detection_rules[0].keys(), DETECTION_RULE_KEYS)
-        file_names = [rule.get("file_name") for detection_rule in detection_rules for rule in detection_rule.get("rules", [])]
-        attachment_names = [attachment.get("name") for attachment in self.get_rule_attachments(file_names=file_names)]
-        for file_name in file_names:
+        attachment_names = [attachment.get("name") for attachment in attachments]
+        for file_name in self.get_rule_file_names(detection_rules=detection_rules):
             with self.subTest(msg=f"Verify rule file {file_name} is attached to the container"):
                 self.assertIn(file_name, attachment_names)
 
@@ -53,8 +56,10 @@ class DetectionRuleTest(SoarIntBaseTest):
         Known defect: the app adds the rule file to the vault before the file is flushed, so the vault file is empty
         For https://recordedfuture.atlassian.net/browse/RFPD-150212
         """
-        file_names = self.search_detection_rule_files()
-        for attachment in self.get_rule_attachments(file_names=file_names):
+        detection_rules, attachments = self.search_detection_rules()
+        file_names = self.get_rule_file_names(detection_rules=detection_rules)
+        rule_attachments = [attachment for attachment in attachments if attachment.get("name") in file_names]
+        self.assertTrue(rule_attachments, msg=f"No new attachments for the rule files {file_names} in container {self.container.id}")
+        for attachment in rule_attachments:
             with self.subTest(msg=f"Verify rule file {attachment.get('name')} is not empty"):
-                vault_document = get_vault_document(vault_document_id=attachment.get("vault_document"))
-                self.assertNotEqual(vault_document.get("hash"), EMPTY_FILE_SHA1)
+                self.verify_vault_file(attachment=attachment)

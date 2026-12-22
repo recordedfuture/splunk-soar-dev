@@ -7,12 +7,14 @@ from recordedfuture.integrations.pi_testing_framework.test_bfi.env import TEST_E
 from recordedfuture.integrations.pi_testing_framework.utils.loggers.logger import logger
 from urllib3.exceptions import InsecureRequestWarning
 
+from integration_tests.constants import EMPTY_FILE_SHA1
 from integration_tests.constants import PHOST
 from integration_tests.constants import PTOK
 from integration_tests.constants import RF_TOKEN
 from integration_tests.utils import ActionResult
 from integration_tests.utils import get_shared_asset
 from integration_tests.utils import get_shared_container
+from integration_tests.utils import get_vault_document
 from integration_tests.utils import run_action
 
 
@@ -75,6 +77,18 @@ class SoarIntBaseTest(unittest.TestCase):
             msg=f'"{action}" with {parameters} has status "{result.status}", not "{expected_status}": {result.message}',
         )
         return result
+
+    def verify_vault_file(self, attachment, extension=None):
+        """
+        Verify that a vault attachment has content, and that its name ends with the extension if one is given
+        """
+        name = attachment.get("name")
+        if extension:
+            self.assertTrue(str(name).endswith(extension), msg=f'Vault file "{name}" does not end with "{extension}"')
+        vault_document = get_vault_document(vault_document_id=attachment.get("vault_document"))
+        file_hash = vault_document.get("hash")
+        self.assertTrue(file_hash, msg=f'No hash for vault file "{name}"')
+        self.assertNotEqual(file_hash, EMPTY_FILE_SHA1, msg=f'Vault file "{name}" is empty')
 
     def get_first_data_item(self, result):
         """

@@ -1,10 +1,8 @@
-from integration_tests.constants import EMPTY_FILE_SHA1
 from integration_tests.integration_base_test import SoarIntBaseTest
 from integration_tests.utils import create_asset
 from integration_tests.utils import get_asset_container_count
 from integration_tests.utils import get_asset_containers
 from integration_tests.utils import get_container_attachments
-from integration_tests.utils import get_vault_document
 
 ON_POLL_PLAYBOOK_ALERTS_CONFIGURATION = {"on_poll_playbook_alert_type": "malicious_sites", "first_max_count": 1, "max_count": 1}
 
@@ -44,6 +42,5 @@ class AppTest(SoarIntBaseTest):
         attachments = get_container_attachments(container_id=containers[0].get("id"))
         self.assertTrue(attachments, msg=f"No screenshot files in container {containers[0].get('id')}")
         for attachment in attachments:
-            with self.subTest(msg=f"Verify screenshot file {attachment.get('name')} is not empty"):
-                vault_document = get_vault_document(vault_document_id=attachment.get("vault_document"))
-                self.assertNotEqual(vault_document.get("hash"), EMPTY_FILE_SHA1)
+            with self.subTest(msg=f"Verify screenshot file {attachment.get('name')} is a PNG file with content"):
+                self.verify_vault_file(attachment=attachment, extension=".png")
