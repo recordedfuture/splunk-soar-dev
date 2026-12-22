@@ -129,7 +129,7 @@ class PlaybookAlertTest(SoarIntBaseTest):
 
     def test_update_playbook_alert(self):
         """
-        Verify the update of the priority and the log of a playbook alert
+        Verify the update of the priority of a playbook alert
         """
         alert_id = self.search_playbook_alerts(parameters={})[0].get("playbook_alert_id")
         current_priority = self.get_playbook_alert_priority(alert_id=alert_id)
