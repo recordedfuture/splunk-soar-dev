@@ -47,6 +47,7 @@ KNOWN_ALERT_ID = "BawkRxK"
 KNOWN_ALERT_RULE_ID = "n4mLkw"
 # Fixed range with alerts of KNOWN_ALERT_RULE_ID, KNOWN_ALERT_ID is one of them
 KNOWN_ALERT_TIMEFRAME = "[2026-12-18,2026-12-19]"
+ALERT_STATUSES = ["New", "Pending", "Resolved", "Dismissed"]
 LEAKED_CREDENTIALS_DOMAIN = "norsegods.online"
 NO_INFORMATION_MESSAGE = "Recorded Future does not have any information on this indicator."
 

@@ -1,5 +1,6 @@
 from recordedfuture.integrations.pi_testing_framework.utils.helpers import generate_random_string
 
+from integration_tests.constants import ALERT_STATUSES
 from integration_tests.constants import KNOWN_ALERT_ID
 from integration_tests.constants import KNOWN_ALERT_RULE_ID
 from integration_tests.constants import KNOWN_ALERT_TIMEFRAME
@@ -81,18 +82,28 @@ class AlertTest(SoarIntBaseTest):
         self.assertEqual(result.summary.get("total_number_of_alerts"), 0)
         self.assertIn(rule_id, result.message)
 
+    def get_alert_status(self, alert_id) -> str:
+        """
+        Get the status of an alert from its lookup
+        """
+        result = self.run_action(action="alert lookup", parameters={"alert_id": alert_id}, is_successful=True)
+        return self.get_first_data_item(result=result).get("review", {}).get("status")
+
     def test_alert_update(self):
         """
         Verify the update of the status and the note of a known alert
         """
+        current_status = self.get_alert_status(alert_id=KNOWN_ALERT_ID)
+        status = next(status for status in ALERT_STATUSES if status != current_status)
         note = f"Test note {generate_random_string()}"
-        parameters = {"alert_id": KNOWN_ALERT_ID, "alert_status": "New", "alert_note": note}
+        parameters = {"alert_id": KNOWN_ALERT_ID, "alert_status": status, "alert_note": note}
         result = self.run_action(action="alert update", parameters=parameters, is_successful=True)
         update = self.get_first_data_item(result=result)
         self.assertCountEqual(update.keys(), ALERT_UPDATE_KEYS)
         note_text = update.get("note", {}).get("text", "")
         self.assertTrue(note_text.endswith(f"Splunk (SOAR): {note}"), msg=f'The alert note does not end with "{note}": {note_text}')
         self.assertEqual(result.summary.get("update"), "Successful")
+        self.assertEqual(self.get_alert_status(alert_id=KNOWN_ALERT_ID), status, msg=f"Status of alert {KNOWN_ALERT_ID} is not {status}")
 
     def test_alert_update_unknown_alert(self):
         """
