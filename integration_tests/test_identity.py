@@ -1,4 +1,5 @@
-from integration_tests.constants import KNOWN_DOMAIN
+from recordedfuture.integrations.pi_testing_framework.utils.helpers import generate_random_string
+
 from integration_tests.constants import LEAKED_CREDENTIALS_DOMAIN
 from integration_tests.integration_base_test import SoarIntBaseTest
 
@@ -23,8 +24,11 @@ class IdentityTest(SoarIntBaseTest):
             self.assertTrue(detections, msg=f"No leaked credentials found for {LEAKED_CREDENTIALS_DOMAIN}")
             self.assertLessEqual(len(detections), 2)
         with self.subTest(msg="Verify leaked credentials search for two domains with a space after the comma"):
-            detections = self.get_detections(parameters={"domains": f"{LEAKED_CREDENTIALS_DOMAIN}, {KNOWN_DOMAIN}", "limit": 1})
+            unknown_domain = f"qa-{generate_random_string(include_lowercase_only=True)}.com"
+            detections = self.get_detections(parameters={"domains": f"{unknown_domain}, {LEAKED_CREDENTIALS_DOMAIN}", "limit": 1})
             self.assertEqual(len(detections), 1)
+            is_known_domain = str(detections[0].get("subject")).endswith(f"@{LEAKED_CREDENTIALS_DOMAIN}")
+            self.assertTrue(is_known_domain, msg=f"The detection is not for {LEAKED_CREDENTIALS_DOMAIN}")
         with self.subTest(msg="Verify leaked credentials search with limit 0"):
             detections = self.get_detections(parameters={"domains": LEAKED_CREDENTIALS_DOMAIN, "limit": 0})
             self.assertEqual(detections, [])
