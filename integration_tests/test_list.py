@@ -17,7 +17,6 @@ LIST_KEYS = [
     "organisation_name",
 ]
 LIST_SEARCH_KEYS = LIST_KEYS + ["owner_organisation_details"]
-LIST_CREATION_DISABLED = "Each run creates a new list in the Recorded Future account, and the app has no action to delete lists"
 
 
 class ListTest(SoarIntBaseTest):
@@ -28,7 +27,7 @@ class ListTest(SoarIntBaseTest):
         """
         result = self.run_action(action="list search", parameters={"entity_types": "entity", "limit": 1}, is_successful=True)
         lists = self.get_first_data_item(result=result)
-        self.assertTrue(lists, msg="No list of type entity found, enable test_list_create to create one")
+        self.assertTrue(lists, msg="No list of type entity found")
         return lists[0].get("id")
 
     def add_entity_to_list(self, list_id, entity_name, entity_type):
@@ -38,7 +37,6 @@ class ListTest(SoarIntBaseTest):
         parameters = {"list_id": list_id, "entity_name": entity_name, "entity_type": entity_type}
         return self.run_action(action="list add entity", parameters=parameters, is_successful=True)
 
-    @unittest.skip(LIST_CREATION_DISABLED)
     def test_list_create(self):
         """
         Verify the creation of a list
@@ -74,7 +72,6 @@ class ListTest(SoarIntBaseTest):
         result = self.run_action(action="list search", parameters={"list_id": "report:qa", "list_name": "QA list"}, is_successful=False)
         self.assertIn("'list_id' cannot be combined with 'list_name' or 'entity_types'", result.message)
 
-    @unittest.skip(LIST_CREATION_DISABLED)
     @unittest.expectedFailure
     def test_list_search_by_name_with_ampersand(self):
         """
@@ -84,7 +81,7 @@ class ListTest(SoarIntBaseTest):
         list_name = f"QA list A&B {generate_random_string()}"
         self.run_action(action="create list", parameters={"list_name": list_name, "entity_types": "entity"}, is_successful=True)
         result = self.run_action(action="list search", parameters={"list_name": list_name}, is_successful=True)
-        lists = self.get_first_data_item(result=result)
+        lists = result.data[0] if result.data else []
         self.assertIn(list_name, [found_list.get("name") for found_list in lists])
 
     def test_list_details(self):
